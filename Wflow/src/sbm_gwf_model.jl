@@ -78,7 +78,7 @@ function update_model!(model::AbstractModel{<:SbmGwfModel})
     # recharge rate groundwater is required in units [m s⁻¹]
     @. boundary_conditions.recharge.variables.rate = soil.variables.recharge
 
-    if do_water_demand(config)
+    if do_water_allocation(config)
         @. boundary_conditions.recharge.variables.rate -=
             land.allocation.variables.actual_groundwater_abstraction
     end
