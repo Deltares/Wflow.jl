@@ -103,7 +103,6 @@ offset = 0.0
 
 [model]
 river_routing__flag = false
-external_water_allocation__flag = true
 kinematic_wave__adaptive_time_step_flag = true
 snow_gravitational_transport__flag = true
 cold_start__flag = true

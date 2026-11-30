@@ -668,7 +668,7 @@ end
     Wflow.run_timestep!(model_river_off)
     Wflow.run_timestep!(model_river_on)
 
-    @testset "check " begin
+    @testset "compare outputs" begin
         @test mean(model_river_off.land.soil.variables.net_runoff) ≈ mean(model_river_on.land.soil.variables.net_runoff)
         @test mean(model_river_off.routing.overland_flow.variables.to_river_average) ≈ mean(model_river_on.routing.overland_flow.variables.to_river_average)
         @test mean(model_river_off.routing.subsurface_flow.variables.to_river_average) ≈ mean(model_river_on.routing.subsurface_flow.variables.to_river_average)
