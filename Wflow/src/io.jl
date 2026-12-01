@@ -1163,11 +1163,10 @@ end
 
 function reset_clock!(clock::Clock, config)
     new_clock = Clock(config)
-    # we want this method to be mutating
+    # we want this method to be mutating, the timestep fields `dt_sec` and `dt` are
+    # constant
     clock.time = new_clock.time
     clock.iteration = new_clock.iteration
-    clock.dt_sec = new_clock.dt_sec
-    clock.dt = new_clock.dt
     return nothing
 end
 

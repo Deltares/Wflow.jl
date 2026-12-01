@@ -86,11 +86,28 @@ const STANDARD_HEIGHT_AGROMETEOROLOGY = 2.0 # [m]
 # on the surface induced by air buoyancy and layer instability effects.
 const FAO_MINIMUM_WIND_SPEED = 0.5 # [m s⁻¹]
 
+"""
+    Clock{T}
+
+Simulation clock that keeps track of the model time.
+
+# Fields
+- `time::T`: current model time, in the calendar of `config.time.calendar`. It equals
+  `starttime` before the first timestep; `advance!` moves it to the end of the timestep
+  that is computed next (right-labeling).
+- `iteration::Int`: number of timesteps taken since `starttime`.
+- `dt_sec::Second`: model timestep as a `Dates.Period`, used for calendar arithmetic on
+  `time`.
+- `dt::Float64`: model timestep [s], used in model computations.
+
+`dt_sec` and `dt` are constant: both are set from `config.time.timestepsecs` at
+initialization.
+"""
 mutable struct Clock{T}
     time::T
     iteration::Int
-    dt_sec::Second
-    dt::Float64
+    const dt_sec::Second
+    const dt::Float64
 end
 
 function Clock(config)
