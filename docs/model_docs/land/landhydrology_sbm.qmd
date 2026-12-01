@@ -630,7 +630,7 @@ let
       fig[1, 1];
       xlabel = "Soil water pressure head",
       ylabel = "α [-]",
-      xticks = ([0, 2, 3, 4], ["h₄\n-15849 cm", "h₃\n-400 cm", "h₂\n-100 cm", "h₁\n-10 cm"]),
+      xticks = ([0, 2, 3, 4], ["h₄\n-16000 cm", "h₃\n-400 cm", "h₂\n-25 cm", "h₁\n-10 cm"]),
       xgridvisible = false,
       ygridvisible = false,
   )
