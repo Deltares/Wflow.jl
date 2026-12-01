@@ -44,4 +44,16 @@ Wflow = "d48b7d99-76e7-47ae-b1d5-ff0c1cf9a818"
 Wflow = {path = "Wflow"}
 
 [compat]
+Aqua = "0.8.19"
+Dates = "1.10"
+DelimitedFiles = "1.9"
+Downloads = "1.6"
+FillArrays = "1.19.0"
+NCDatasets = "0.14.16"
+Random = "1.10"
 Revise = "3.17"
+SpecialFunctions = "2.9.2"
+StaticArrays = "1.9.25"
+Statistics = "1.10"
+TOML = "1"
+Test = "1.10"
