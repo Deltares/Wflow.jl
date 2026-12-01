@@ -543,7 +543,7 @@ window.Quarto = {
 <li>BMI functions <code>get_grid_type</code>, <code>get_grid_rank</code>, <code>get_grid_edge_count</code> and <code>get_grid_edge_nodes</code> used outdated grid identifiers (river 3, land x-edges 4, land y-edges 5, land 6), inconsistent with <code>get_var_grid</code> and the other grid functions (river 2, land x-edges 3, land y-edges 4, land 5).</li>
 <li>Error messages for an invalid <code>loglevel</code> and for a netCDF scalar variable without a <code>location</code> or <code>map</code> field.</li>
 <li>Variables <code>excesswatersoil</code> and <code>excesswaterpath</code> were mapped to standard names <code>compacted_soil_surface_water__excess_volume_flux</code> and <code>non_compacted_soil_surface_water__excess_volume_flux</code> respectively (interchanged).</li>
-<li>Reduce memory use and improve performance of reading forcing split over multiple netCDF files, by keeping only one forcing file open at a time (#1037).</li>
+<li>Reduce memory use and improve performance of reading split NetCDF forcing files (<a href="https://github.com/Deltares/Wflow.jl/pull/1052">#1052</a>).</li>
 <li>Output of <code>land_surface_water__abstraction_volume_flux</code> throws an error because of incorrect mapping to active indices. This is fixed by renaming <code>land_surface_water__abstraction_volume_flux</code> to <code>river_water__abstraction_volume_flux</code> (<a href="https://github.com/Deltares/Wflow.jl/pull/1148">#1148</a>). This standard name is also consistent with other standard names that refer to the river domain.</li>
 <li>Default value for critical pressure head <code>h2</code> of Feddes reduction function, changed to -25
 <ol start="900" type="i">
