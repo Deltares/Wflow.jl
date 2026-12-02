@@ -6,7 +6,6 @@
     tomlpath = joinpath(@__DIR__, "sbm_config.toml")
     config = Wflow.Config(tomlpath)
     config.dir_output = mktempdir()
-    dt = Float64(config.time.timestepsecs)
 
     model = Wflow.Model(config)
     (; domain) = model
@@ -242,7 +241,7 @@
                 :cf_soil => 0.038,
                 :theta_fc => 0.30670581485821735,
                 :maximum_leakage => 0.0,
-                :h2 => -1,
+                :h2 => -0.25,
                 :wet_root_distribution_parameter => -500000.0,
                 :alpha_h1 => 1.0,
                 :soil_water_capacity => 0.5057182462428663,
@@ -712,7 +711,6 @@ end
     config = Wflow.Config(tomlpath)
     config.dir_output = mktempdir()
     model = Wflow.Model(config)
-    dt = Wflow.tosecond(model.clock.dt)
 
     Wflow.run_timestep!(model)
     Wflow.run_timestep!(model)
@@ -827,7 +825,6 @@ end
     config.dir_output = mktempdir()
     config.input.forcing["atmosphere_water__precipitation_volume_flux"] = 2.5
     model = Wflow.Model(config)
-    dt = Wflow.tosecond(model.clock.dt)
     Wflow.load_fixed_forcing!(model)
 
     @testset "fixed precipitation forcing (initialize)" begin

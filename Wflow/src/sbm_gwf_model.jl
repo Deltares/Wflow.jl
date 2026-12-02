@@ -68,9 +68,7 @@ function update_model!(model::AbstractModel{<:SbmGwfModel})
     (; subsurface_flow) = routing
     (; boundary_conditions) = subsurface_flow
 
-    dt = tosecond(clock.dt)
-
-    update_land_hydrology_model!(land, routing, domain, config, dt)
+    update_land_hydrology_model!(land, routing, domain, config, clock.dt)
 
     # set river stage and storage (groundwater boundary)
     update_river_storage_stage!(boundary_conditions.river, routing.river_flow)
@@ -89,14 +87,14 @@ function update_model!(model::AbstractModel{<:SbmGwfModel})
         subsurface_flow,
         soil,
         domain,
-        dt,
+        clock.dt,
         config.model.conductivity_profile,
     )
     # update SBM soil model (runoff, unsaturated_layer_depth and saturated_water_depth)
     update_soil_water_storage!(
         soil,
         (; runoff, demand, subsurface_flow),
-        dt,
+        clock.dt,
     )
 
     surface_routing!(model)
