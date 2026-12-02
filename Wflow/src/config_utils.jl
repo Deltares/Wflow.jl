@@ -82,6 +82,7 @@ do_csv(config::Config) = config.output.csv._was_specified
 do_netcdf_scalar(config::Config) = config.output.netcdf_scalar._was_specified
 do_netcdf_grid(config::Config) = config.output.netcdf_grid._was_specified
 do_cyclic(config::Config) = !haskey(config.input.cyclic, "_was_not_specified")
+do_river_routing(config::Config) = config.model.river_routing__flag || config.model.run_river_model__flag
 
 do_index(index_section::IndexSection) = index_section._was_specified
 
