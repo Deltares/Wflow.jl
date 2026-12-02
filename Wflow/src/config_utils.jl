@@ -89,6 +89,25 @@ do_index(index_section::IndexSection) = index_section._was_specified
 subsurface_routing(config::Config) =
     config.model.type == ModelType.sbm ? RoutingType.kinematic_wave : nothing
 
+function check_pit_flag!(model_section::ModelSection)
+    (; pit__flag, type, river_routing, land_routing) = model_section
+
+    pit_allowed = (pit__flag) && (type == ModelType.sbm) && (river_routing == RoutingType.kinematic_wave) && (land_routing == RoutingType.kinematic_wave)
+
+    if pit_allowed
+        return model_section
+    else
+        @warn "Setting pits is only allowed for kinematic wave routing (river, overland and subsurface flow)"
+        model_section.pit__flag = false
+        return model_section
+    end
+end
+
+function check_model_section!(model_section::ModelSection)
+    check_pit_flag!(model_section)
+    return nothing
+end
+
 # Pretty printing the config
 function Base.show(io::IO, c::Config)
     println(io, "Wflow Config")
