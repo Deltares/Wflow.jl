@@ -103,9 +103,27 @@ function check_pit_flag!(model_section::ModelSection)
     end
 end
 
+function check_river_routing_flag(model_section::ModelSection)
+    (; water_demand, reservoir__flag, floodplain_1d__flag, land_routing) = model_section
+
+    if water_demand._was_specified
+        error("Excluding river routing is not supported for water demand and allocation modelling")
+    elseif reservoir__flag
+        error("Excluding river routing is not supported for reservoir modelling")
+    elseif floodplain_1d__flag
+        error("Excluding river routing is not supported for floodplain modelling")
+    elseif land_routing == RoutingType.local_inertial
+        error("Excluding river routing is not supported for local inertial model with 1D river and 2D overland flow routing")
+    end
+    return nothing
+end
+
 function check_model_section!(model_section::ModelSection)
     if model_section.pit__flag
         check_pit_flag!(model_section)
+    end
+    if !model_section.river_routing__flag
+        check_river_routing_flag(model_section)
     end
     return nothing
 end
