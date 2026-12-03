@@ -78,7 +78,8 @@ function initialize_river_flow(dataset::NCDataset, config::Config, domain::Domai
     else
         n = length(domain.river.network.indices)
         boundary_conditions = NoRiverFlowBC(; n)
-        river_flow = NoRiverFlowModel(; boundary_conditions, allocation = NoAllocationRiverModel(n))
+        variables = RiverFlowExternalVariables(; n)
+        river_flow = NoRiverFlowModel(; boundary_conditions, variables, allocation = NoAllocationRiverModel(n))
     end
     return river_flow
 end

@@ -1,10 +1,3 @@
-abstract type AbstractRiverFlowParameters end
-abstract type AbstractRiverFlowVariables end
-
-abstract type AbstractOverlandFlowBC end
-abstract type AbstractOverlandFlowParameters end
-abstract type AbstractOverlandFlowVariables end
-
 "Struct for storing river flow model boundary conditions"
 @with_kw struct RiverFlowBC{R <: Union{ReservoirModel, Nothing}}
     n::Int
