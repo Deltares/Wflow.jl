@@ -1,10 +1,3 @@
-abstract type AbstractRiverFlowParameters end
-abstract type AbstractRiverFlowVariables end
-
-abstract type AbstractOverlandFlowBC end
-abstract type AbstractOverlandFlowParameters end
-abstract type AbstractOverlandFlowVariables end
-
 "Struct for storing river flow model boundary conditions"
 @with_kw struct RiverFlowBC{R <: Union{ReservoirModel, Nothing}}
     n::Int
@@ -62,6 +55,15 @@ end
     boundary_conditions::B
     parameters::P
     variables::V
+end
+
+"No-op for `NoRiverFlowModel` (river routing is switched off)."
+function update_river_flow_model!(
+        river_flow_model::NoRiverFlowModel,
+        domain::Domain,
+        clock::Clock,
+    )
+    return nothing
 end
 
 "Compute wetted perimeter for a rectangular river channel "
