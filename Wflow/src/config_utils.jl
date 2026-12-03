@@ -90,9 +90,9 @@ subsurface_routing(config::Config) =
     config.model.type == ModelType.sbm ? RoutingType.kinematic_wave : nothing
 
 function check_pit_flag!(model_section::ModelSection)
-    (; pit__flag, type, river_routing, land_routing) = model_section
+    (; type, river_routing, land_routing) = model_section
 
-    pit_allowed = (pit__flag) && (type == ModelType.sbm) && (river_routing == RoutingType.kinematic_wave) && (land_routing == RoutingType.kinematic_wave)
+    pit_allowed = (type == ModelType.sbm) && (river_routing == RoutingType.kinematic_wave) && (land_routing == RoutingType.kinematic_wave)
 
     if pit_allowed
         return model_section
@@ -104,7 +104,9 @@ function check_pit_flag!(model_section::ModelSection)
 end
 
 function check_model_section!(model_section::ModelSection)
-    check_pit_flag!(model_section)
+    if model_section.pit__flag
+        check_pit_flag!(model_section)
+    end
     return nothing
 end
 
