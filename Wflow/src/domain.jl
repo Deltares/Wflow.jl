@@ -300,13 +300,13 @@ end
 function initialize_river_parameters(dataset::NCDataset, config::Config, domain::Domain)
     river_params = init_river_width_length(dataset, config, domain.river.network)
     @reset river_params.cell_area = domain.land.parameters.area[domain.river.network.land_indices]
-    if do_river_routing(config)
+    @reset river_params.reservoir_coverage =
+        domain.land.parameters.reservoir_coverage[domain.river.network.land_indices]
+    @reset river_params.reservoir_outlet =
+        domain.land.parameters.reservoir_outlet[domain.river.network.land_indices]
+    if slope_based_river_routing(config)
         river_slope = get_river_slope(dataset, config, domain.river.network)
         @reset river_params.slope = river_slope
-        @reset river_params.reservoir_coverage =
-            domain.land.parameters.reservoir_coverage[domain.river.network.land_indices]
-        @reset river_params.reservoir_outlet =
-            domain.land.parameters.reservoir_outlet[domain.river.network.land_indices]
     end
     return river_params
 end
