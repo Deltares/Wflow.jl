@@ -147,7 +147,7 @@ function Domain(dataset::NCDataset, config::Config, type::Union{SbmModel, SbmGwf
         reservoir = DomainReservoir(; network = network_reservoir),
     )
 
-    land_params = LandParameters(dataset, config, domain.land.network, type)
+    land_params = LandParameters(dataset, config, domain, type)
     @reset domain.land.parameters = land_params
     river_params = initialize_river_parameters(dataset, config, domain)
     @reset domain.river.parameters = river_params
@@ -230,8 +230,10 @@ function LandParameters(dataset::NCDataset, config::Config, network::NetworkLand
 end
 
 "Initialize (shared) land parameters for model types `sbm` and `sbm_gwf`"
-function LandParameters(dataset::NCDataset, config::Config, network::NetworkLand, ::Union{SbmModel, SbmGwfModel})
+function LandParameters(dataset::NCDataset, config::Config, domain::Domain, ::Union{SbmModel, SbmGwfModel})
+    (; network) = domain.land
     (; indices) = network
+    (; land_indices) = domain.river.network
     x_length, y_length = get_cell_lengths(dataset, config, network)
     area = x_length .* y_length
     flow_width = map(get_flow_width, network.local_drain_direction, x_length, y_length)
@@ -246,7 +248,6 @@ function LandParameters(dataset::NCDataset, config::Config, network::NetworkLand
     surface_flow_width =
         map(get_surface_width, flow_width, flow_length, land_area, river_location)
 
-    land_indices = findall(!isequal(0), river_location)
     flow_fraction_to_river = get_flow_fraction_to_river(
         network.graph,
         network.local_drain_direction,
