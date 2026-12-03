@@ -51,8 +51,8 @@ based river-subsurface exchange.
 end
 
 """
-Struct for storing boundary conditions and allocation when river routing is switched off.
-River `allocation` is set to `NoAllocationRiverModel`.
+Struct for storing boundary conditions, variables and allocation when river routing is
+switched off. River `allocation` is set to `NoAllocationRiverModel`.
 """
 @kwdef struct NoRiverFlowModel <: AbstractRiverFlowModel
     boundary_conditions::NoRiverFlowBC
