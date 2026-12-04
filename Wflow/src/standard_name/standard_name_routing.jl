@@ -293,6 +293,14 @@ const routing_standard_name_map = OrderedDict{String, ParameterMetadata}(
         description = "Actual abstraction based on external negative inflow",
         tags = [:kinematic_wave_river_output, :local_inertial_river_output],
     ),
+    "river_water__abstraction_volume_flux" => ParameterMetadata(;
+        lens = @optic(
+            _.routing.river_flow.allocation.variables.actual_surfacewater_abstraction
+        ),
+        unit = Unit(; mm = 1, dt = -1),
+        description = "Actual river water abstraction",
+        tags = [:demand_allocation_output],
+    ),
     ### Land/overland flow parameters
     #### input
     "land_surface_water_flow__manning_n_parameter" => ParameterMetadata(;
@@ -300,6 +308,13 @@ const routing_standard_name_map = OrderedDict{String, ParameterMetadata}(
         unit = Unit(; s = 1, m = -1 // 3),
         default = 0.072,
         description = "Manning's roughness",
+        tags = [:kinematic_wave_overland_input, :local_inertial_overland_input],
+    ),
+    "land_surface_depression__max_depth" => ParameterMetadata(;
+        lens = @optic(_.routing.overland_flow.parameters.max_depression_depth),
+        unit = Unit(; m = 1),
+        default = 0.0,
+        description = "Maximum depth of surface depression storage on the land surface",
         tags = [:kinematic_wave_overland_input, :local_inertial_overland_input],
     ),
     #### States
