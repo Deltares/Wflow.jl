@@ -3,13 +3,13 @@
     "dataLicense": "CC0-1.0",
     "SPDXID": "SPDXRef-DOCUMENT",
     "name": "Wflow.jl",
-    "documentNamespace": "https://github.com/Deltares/Wflow.jl/Wflow.spdx.json-912ea43d-e911-4ad5-b799-083fff318836",
+    "documentNamespace": "https://github.com/Deltares/Wflow.jl/Wflow.spdx.json-f48317d7-bbef-4383-bd29-78f820ff834b",
     "creationInfo": {
         "creators": [
             "Organization:  Deltares  (software@deltares.nl)"
         ],
-        "created": "2026-12-04T08:41:36Z",
-        "comment": "Target Platform: Platform(\"x86_64\", \"linux\"; libgfortran_version = \"5.0.0\", cxxstring_abi = \"cxx11\", libc = \"glibc\", libstdcxx_version = \"3.4.30\", julia_version = \"1.13.3\")"
+        "created": "2026-12-04T10:05:35Z",
+        "comment": "Target Platform: Platform(\"x86_64\", \"linux\"; libgfortran_version = \"5.0.0\", cxxstring_abi = \"cxx11\", libc = \"glibc\", libstdcxx_version = \"3.4.30\", julia_version = \"1.13.4\")"
     },
     "comment": "Registries used for populating Package data:\nGeneral registry: https://github.com/JuliaRegistries/General.git\nOfficial general Julia package registry where people can\nregister any package they want without too much debate about\nnaming and without enforced standards on documentation or\ntesting. We nevertheless encourage documentation, testing and\nsome amount of consideration when choosing package names.\n",
     "packages": [
@@ -19,7 +19,7 @@
             "versionInfo": "1.11.0",
             "supplier": "Organization:  JuliaLang  ()",
             "originator": "NOASSERTION",
-            "downloadLocation": "git+https://github.com/JuliaLang/julia.git@v1.13.3#stdlib/Unicode",
+            "downloadLocation": "git+https://github.com/JuliaLang/julia.git@v1.13.4#stdlib/Unicode",
             "filesAnalyzed": true,
             "packageVerificationCode": {
                 "packageVerificationCodeValue": "cd611d9a94f7ee0fa5a59f50fb5740b9f7a1dacc"
@@ -45,7 +45,7 @@
             "versionInfo": "1.11.0",
             "supplier": "Organization:  JuliaLang  ()",
             "originator": "NOASSERTION",
-            "downloadLocation": "git+https://github.com/JuliaLang/julia.git@v1.13.3#stdlib/Printf",
+            "downloadLocation": "git+https://github.com/JuliaLang/julia.git@v1.13.4#stdlib/Printf",
             "filesAnalyzed": true,
             "packageVerificationCode": {
                 "packageVerificationCodeValue": "8bfadb185fc6e0e320396c41ee9a440c91fb4064"
@@ -71,10 +71,10 @@
             "versionInfo": "1.11.0",
             "supplier": "Organization:  JuliaLang  ()",
             "originator": "NOASSERTION",
-            "downloadLocation": "git+https://github.com/JuliaLang/julia.git@v1.13.3#stdlib/Dates",
+            "downloadLocation": "git+https://github.com/JuliaLang/julia.git@v1.13.4#stdlib/Dates",
             "filesAnalyzed": true,
             "packageVerificationCode": {
-                "packageVerificationCodeValue": "46e708f8bdb60c483644b86c856d4d3e61e0a78f"
+                "packageVerificationCodeValue": "1faeeb23ea20f4171a719bc7b0a5dd4b1a16b7aa"
             },
             "homepage": "https://julialang.org",
             "sourceInfo": "This package is part of the Julia standard library and is located in the Julia source code tree.",
@@ -358,7 +358,7 @@
             "versionInfo": "1.11.0",
             "supplier": "Organization:  JuliaLang  ()",
             "originator": "NOASSERTION",
-            "downloadLocation": "git+https://github.com/JuliaLang/julia.git@v1.13.3#stdlib/Libdl",
+            "downloadLocation": "git+https://github.com/JuliaLang/julia.git@v1.13.4#stdlib/Libdl",
             "filesAnalyzed": true,
             "packageVerificationCode": {
                 "packageVerificationCodeValue": "9381222d135d8cf11b3bcd12b0d011ef102ec9b1"
@@ -384,7 +384,7 @@
             "versionInfo": "1.11.0",
             "supplier": "Organization:  JuliaLang  ()",
             "originator": "NOASSERTION",
-            "downloadLocation": "git+https://github.com/JuliaLang/julia.git@v1.13.3#stdlib/Artifacts",
+            "downloadLocation": "git+https://github.com/JuliaLang/julia.git@v1.13.4#stdlib/Artifacts",
             "filesAnalyzed": true,
             "packageVerificationCode": {
                 "packageVerificationCodeValue": "62de3884124893a18ee97251eacf51a10b1d09ae"
@@ -459,13 +459,13 @@
         {
             "name": "OpenBLAS_jll",
             "SPDXID": "SPDXRef-OpenBLAS-jll-4536629a-c528-5b80-bd46-f80d51c5b363",
-            "versionInfo": "0.3.30+0",
+            "versionInfo": "0.3.30+1",
             "supplier": "Organization:  JuliaLang  ()",
             "originator": "NOASSERTION",
-            "downloadLocation": "git+https://github.com/JuliaBinaryWrappers/OpenBLAS_jll.jl.git@d54a07317e88362660f6589a5951018a153921a9",
+            "downloadLocation": "git+https://github.com/JuliaBinaryWrappers/OpenBLAS_jll.jl.git@ae82bbfc1ea94e969e806db8b90825e3cc320c01",
             "filesAnalyzed": true,
             "packageVerificationCode": {
-                "packageVerificationCodeValue": "5f19b17be0a10b408386fede50196560b07b7379"
+                "packageVerificationCodeValue": "abd3beb420fcca2d9f3f5a00229c1566fb153eb7"
             },
             "homepage": "https://julialang.org",
             "sourceInfo": "This package is part of the Julia standard library.\nDownload Location is supplied by the General registry:\nhttps://github.com/JuliaRegistries/General.git\nThe hash supplied in Download Location is not the typical git commit hash. Instead it is a git tree hash. The easiest way to retrieve this version from the cloned repository is to use the command:\ngit archive --output=path/to/archive.tar <tree hash>",
@@ -478,7 +478,7 @@
                 {
                     "referenceCategory": "PACKAGE-MANAGER",
                     "referenceType": "purl",
-                    "referenceLocator": "pkg:julia/OpenBLAS_jll@0.3.30+0?uuid=4536629a-c528-5b80-bd46-f80d51c5b363"
+                    "referenceLocator": "pkg:julia/OpenBLAS_jll@0.3.30+1?uuid=4536629a-c528-5b80-bd46-f80d51c5b363"
                 }
             ]
         },
@@ -488,10 +488,10 @@
             "versionInfo": "1.13.0",
             "supplier": "Organization:  JuliaLang  ()",
             "originator": "NOASSERTION",
-            "downloadLocation": "git+https://github.com/JuliaLang/julia.git@v1.13.3#stdlib/LinearAlgebra",
+            "downloadLocation": "git+https://github.com/JuliaLang/julia.git@v1.13.4#stdlib/LinearAlgebra",
             "filesAnalyzed": true,
             "packageVerificationCode": {
-                "packageVerificationCodeValue": "8e8c54808ef38f2e4186172a25d024abb3b3750a"
+                "packageVerificationCodeValue": "95a33f2f38ee7feca55bbb42d60c381b97db57de"
             },
             "homepage": "https://julialang.org",
             "sourceInfo": "This package is part of the Julia standard library and is located in the Julia source code tree.",
@@ -604,7 +604,7 @@
             "versionInfo": "1.11.0",
             "supplier": "Organization:  JuliaLang  ()",
             "originator": "NOASSERTION",
-            "downloadLocation": "git+https://github.com/JuliaLang/julia.git@v1.13.3#stdlib/Mmap",
+            "downloadLocation": "git+https://github.com/JuliaLang/julia.git@v1.13.4#stdlib/Mmap",
             "filesAnalyzed": true,
             "packageVerificationCode": {
                 "packageVerificationCodeValue": "967eb3502f651534041ecf45358253ae89790596"
@@ -772,13 +772,13 @@
         {
             "name": "p7zip_jll",
             "SPDXID": "SPDXRef-p7zip-jll-3f19e933-33d8-53b3-aaab-bd5110c3b7a0",
-            "versionInfo": "17.8.3+0",
+            "versionInfo": "17.8.5+0",
             "supplier": "Organization:  JuliaLang  ()",
             "originator": "NOASSERTION",
-            "downloadLocation": "git+https://github.com/JuliaBinaryWrappers/p7zip_jll.jl.git@b0ac832a4f0f5069b79d5e28c7e81cbd357f5348",
+            "downloadLocation": "git+https://github.com/JuliaBinaryWrappers/p7zip_jll.jl.git@00189e7364cbf5fb4ea25c51fba4cc0fab8c73d1",
             "filesAnalyzed": true,
             "packageVerificationCode": {
-                "packageVerificationCodeValue": "2acf70996dd4c628e3c8d1e7adee680e6405b4fd"
+                "packageVerificationCodeValue": "d4cadd07119b2b92d2442b2b4733315d39b34c5a"
             },
             "homepage": "https://julialang.org",
             "sourceInfo": "This package is part of the Julia standard library.\nDownload Location is supplied by the General registry:\nhttps://github.com/JuliaRegistries/General.git\nThe hash supplied in Download Location is not the typical git commit hash. Instead it is a git tree hash. The easiest way to retrieve this version from the cloned repository is to use the command:\ngit archive --output=path/to/archive.tar <tree hash>",
@@ -791,7 +791,7 @@
                 {
                     "referenceCategory": "PACKAGE-MANAGER",
                     "referenceType": "purl",
-                    "referenceLocator": "pkg:julia/p7zip_jll@17.8.3+0?uuid=3f19e933-33d8-53b3-aaab-bd5110c3b7a0"
+                    "referenceLocator": "pkg:julia/p7zip_jll@17.8.5+0?uuid=3f19e933-33d8-53b3-aaab-bd5110c3b7a0"
                 }
             ]
         },
@@ -931,7 +931,7 @@
             "versionInfo": "1.0.0",
             "supplier": "Organization:  JuliaLang  ()",
             "originator": "NOASSERTION",
-            "downloadLocation": "git+https://github.com/JuliaLang/julia.git@v1.13.3#stdlib/SHA",
+            "downloadLocation": "git+https://github.com/JuliaLang/julia.git@v1.13.4#stdlib/SHA",
             "filesAnalyzed": true,
             "packageVerificationCode": {
                 "packageVerificationCodeValue": "7e3d9f37f1a3380259079b4f7a1895b8b9797b8d"
@@ -961,7 +961,7 @@
             "versionInfo": "1.3.0",
             "supplier": "Organization:  JuliaLang  ()",
             "originator": "NOASSERTION",
-            "downloadLocation": "git+https://github.com/JuliaLang/julia.git@v1.13.3#stdlib/NetworkOptions",
+            "downloadLocation": "git+https://github.com/JuliaLang/julia.git@v1.13.4#stdlib/NetworkOptions",
             "filesAnalyzed": true,
             "packageVerificationCode": {
                 "packageVerificationCodeValue": "239d0cd1cffa60e0d00187cb0aa5fd2c5299dc71"
@@ -990,7 +990,7 @@
             "versionInfo": "1.11.0",
             "supplier": "Organization:  JuliaLang  ()",
             "originator": "NOASSERTION",
-            "downloadLocation": "git+https://github.com/JuliaLang/julia.git@v1.13.3#stdlib/LibGit2",
+            "downloadLocation": "git+https://github.com/JuliaLang/julia.git@v1.13.4#stdlib/LibGit2",
             "filesAnalyzed": true,
             "packageVerificationCode": {
                 "packageVerificationCodeValue": "d2adaabb606adc55d572d12ac97aa0cac6c88a0d"
@@ -1016,7 +1016,7 @@
             "versionInfo": "1.11.0",
             "supplier": "Organization:  JuliaLang  ()",
             "originator": "NOASSERTION",
-            "downloadLocation": "git+https://github.com/JuliaLang/julia.git@v1.13.3#stdlib/Random",
+            "downloadLocation": "git+https://github.com/JuliaLang/julia.git@v1.13.4#stdlib/Random",
             "filesAnalyzed": true,
             "packageVerificationCode": {
                 "packageVerificationCodeValue": "6c29146efff4faee198dd56ccbc33683a7bbf3b9"
@@ -1042,7 +1042,7 @@
             "versionInfo": "1.11.0",
             "supplier": "Organization:  JuliaLang  ()",
             "originator": "NOASSERTION",
-            "downloadLocation": "git+https://github.com/JuliaLang/julia.git@v1.13.3#stdlib/FileWatching",
+            "downloadLocation": "git+https://github.com/JuliaLang/julia.git@v1.13.4#stdlib/FileWatching",
             "filesAnalyzed": true,
             "packageVerificationCode": {
                 "packageVerificationCodeValue": "f226eed520957027b373b5d142b03b882303196e"
@@ -1068,7 +1068,7 @@
             "versionInfo": "1.11.0",
             "supplier": "Organization:  JuliaLang  ()",
             "originator": "NOASSERTION",
-            "downloadLocation": "git+https://github.com/JuliaLang/julia.git@v1.13.3#stdlib/Logging",
+            "downloadLocation": "git+https://github.com/JuliaLang/julia.git@v1.13.4#stdlib/Logging",
             "filesAnalyzed": true,
             "packageVerificationCode": {
                 "packageVerificationCodeValue": "d418b59e91e1b8a0587162362c9d6cf9fb807d99"
@@ -1120,7 +1120,7 @@
             "versionInfo": "1.11.0",
             "supplier": "Organization:  JuliaLang  ()",
             "originator": "NOASSERTION",
-            "downloadLocation": "git+https://github.com/JuliaLang/julia.git@v1.13.3#stdlib/Base64",
+            "downloadLocation": "git+https://github.com/JuliaLang/julia.git@v1.13.4#stdlib/Base64",
             "filesAnalyzed": true,
             "packageVerificationCode": {
                 "packageVerificationCodeValue": "b76f09d6379d1fd54e40caf84676fe5daafb731c"
@@ -1146,7 +1146,7 @@
             "versionInfo": "1.11.0",
             "supplier": "Organization:  JuliaLang  ()",
             "originator": "NOASSERTION",
-            "downloadLocation": "git+https://github.com/JuliaLang/julia.git@v1.13.3#stdlib/StyledStrings",
+            "downloadLocation": "git+https://github.com/JuliaLang/julia.git@v1.13.4#stdlib/StyledStrings",
             "filesAnalyzed": true,
             "packageVerificationCode": {
                 "packageVerificationCodeValue": "75adb9587522db0f38c60fc32cd6474e1ca349a0"
@@ -1175,7 +1175,7 @@
             "versionInfo": "1.12.0",
             "supplier": "Organization:  JuliaLang  ()",
             "originator": "NOASSERTION",
-            "downloadLocation": "git+https://github.com/JuliaLang/julia.git@v1.13.3#stdlib/JuliaSyntaxHighlighting",
+            "downloadLocation": "git+https://github.com/JuliaLang/julia.git@v1.13.4#stdlib/JuliaSyntaxHighlighting",
             "filesAnalyzed": true,
             "packageVerificationCode": {
                 "packageVerificationCodeValue": "fdfe146a74661996bae11a9c498f7b797d1abf5c"
@@ -1204,7 +1204,7 @@
             "versionInfo": "1.11.0",
             "supplier": "Organization:  JuliaLang  ()",
             "originator": "NOASSERTION",
-            "downloadLocation": "git+https://github.com/JuliaLang/julia.git@v1.13.3#stdlib/Markdown",
+            "downloadLocation": "git+https://github.com/JuliaLang/julia.git@v1.13.4#stdlib/Markdown",
             "filesAnalyzed": true,
             "packageVerificationCode": {
                 "packageVerificationCodeValue": "b3a2611fb68f4dc18ce8e9a9902835474084d4f5"
@@ -1230,7 +1230,7 @@
             "versionInfo": "1.1.2",
             "supplier": "Organization:  JuliaLang  ()",
             "originator": "NOASSERTION",
-            "downloadLocation": "git+https://github.com/JuliaLang/julia.git@v1.13.3#stdlib/ArgTools",
+            "downloadLocation": "git+https://github.com/JuliaLang/julia.git@v1.13.4#stdlib/ArgTools",
             "filesAnalyzed": true,
             "packageVerificationCode": {
                 "packageVerificationCodeValue": "a666af41e96508baf7ac46f8c36a8738b214c860"
@@ -1256,13 +1256,13 @@
         {
             "name": "MozillaCACerts_jll",
             "SPDXID": "SPDXRef-MozillaCACerts-jll-14a3606d-f60d-562e-9121-12d972cd8159",
-            "versionInfo": "2026.10.20",
+            "versionInfo": "2026.11.5",
             "supplier": "Organization:  JuliaLang  ()",
             "originator": "NOASSERTION",
-            "downloadLocation": "git+https://github.com/JuliaLang/julia.git@v1.13.3#stdlib/MozillaCACerts_jll",
+            "downloadLocation": "git+https://github.com/JuliaLang/julia.git@v1.13.4#stdlib/MozillaCACerts_jll",
             "filesAnalyzed": true,
             "packageVerificationCode": {
-                "packageVerificationCodeValue": "17eeffb48bea6d45537012aefb396fd615842332"
+                "packageVerificationCodeValue": "67ae1867c524113e768af7e131417b8386b1daf9"
             },
             "homepage": "https://julialang.org",
             "sourceInfo": "This package is part of the Julia standard library and is located in the Julia source code tree.",
@@ -1275,7 +1275,7 @@
                 {
                     "referenceCategory": "PACKAGE-MANAGER",
                     "referenceType": "purl",
-                    "referenceLocator": "pkg:julia/MozillaCACerts_jll@2026.10.20?uuid=14a3606d-f60d-562e-9121-12d972cd8159"
+                    "referenceLocator": "pkg:julia/MozillaCACerts_jll@2026.11.5?uuid=14a3606d-f60d-562e-9121-12d972cd8159"
                 }
             ]
         },
@@ -1337,7 +1337,7 @@
             "versionInfo": "1.0.0",
             "supplier": "Organization:  JuliaLang  ()",
             "originator": "NOASSERTION",
-            "downloadLocation": "git+https://github.com/JuliaLang/julia.git@v1.13.3#stdlib/LibCURL",
+            "downloadLocation": "git+https://github.com/JuliaLang/julia.git@v1.13.4#stdlib/LibCURL",
             "filesAnalyzed": true,
             "packageVerificationCode": {
                 "packageVerificationCodeValue": "a84361e18778cd72cb9dc674a2cd8a13691e0719"
@@ -1395,7 +1395,7 @@
             "versionInfo": "1.11.0",
             "supplier": "Organization:  JuliaLang  ()",
             "originator": "NOASSERTION",
-            "downloadLocation": "git+https://github.com/JuliaLang/julia.git@v1.13.3#stdlib/UUIDs",
+            "downloadLocation": "git+https://github.com/JuliaLang/julia.git@v1.13.4#stdlib/UUIDs",
             "filesAnalyzed": true,
             "packageVerificationCode": {
                 "packageVerificationCodeValue": "59f3379eeceadaf10ae8cac0ac40c0c02cb04d99"
@@ -1421,7 +1421,7 @@
             "versionInfo": "1.10.0",
             "supplier": "Organization:  JuliaLang  ()",
             "originator": "NOASSERTION",
-            "downloadLocation": "git+https://github.com/JuliaLang/julia.git@v1.13.3#stdlib/Tar",
+            "downloadLocation": "git+https://github.com/JuliaLang/julia.git@v1.13.4#stdlib/Tar",
             "filesAnalyzed": true,
             "packageVerificationCode": {
                 "packageVerificationCodeValue": "fd9763fa9c6b06b6432f3944fdcda25d53089c46"
@@ -1450,7 +1450,7 @@
             "versionInfo": "1.13.0",
             "supplier": "Organization:  JuliaLang  ()",
             "originator": "NOASSERTION",
-            "downloadLocation": "git+https://github.com/JuliaLang/julia.git@v1.13.3#stdlib/Pkg",
+            "downloadLocation": "git+https://github.com/JuliaLang/julia.git@v1.13.4#stdlib/Pkg",
             "filesAnalyzed": true,
             "packageVerificationCode": {
                 "packageVerificationCodeValue": "9c647cbe3695f4f639d2d1dca0fdb98f44dcbaa3"
@@ -4790,7 +4790,7 @@
             "versionInfo": "1.11.0",
             "supplier": "Organization:  JuliaLang  ()",
             "originator": "NOASSERTION",
-            "downloadLocation": "git+https://github.com/JuliaLang/julia.git@v1.13.3#stdlib/Serialization",
+            "downloadLocation": "git+https://github.com/JuliaLang/julia.git@v1.13.4#stdlib/Serialization",
             "filesAnalyzed": true,
             "packageVerificationCode": {
                 "packageVerificationCodeValue": "9d31f4e3e757d785d48d18a93ccfcb6b20ca2e42"
@@ -4816,7 +4816,7 @@
             "versionInfo": "1.13.0",
             "supplier": "Organization:  JuliaLang  ()",
             "originator": "NOASSERTION",
-            "downloadLocation": "git+https://github.com/JuliaLang/julia.git@v1.13.3#stdlib/SparseArrays",
+            "downloadLocation": "git+https://github.com/JuliaLang/julia.git@v1.13.4#stdlib/SparseArrays",
             "filesAnalyzed": true,
             "packageVerificationCode": {
                 "packageVerificationCodeValue": "5e829123b7c95df709a9d8e6b893060012df7eb3"
@@ -4845,7 +4845,7 @@
             "versionInfo": "1.11.0",
             "supplier": "Organization:  JuliaLang  ()",
             "originator": "NOASSERTION",
-            "downloadLocation": "git+https://github.com/JuliaLang/julia.git@v1.13.3#stdlib/InteractiveUtils",
+            "downloadLocation": "git+https://github.com/JuliaLang/julia.git@v1.13.4#stdlib/InteractiveUtils",
             "filesAnalyzed": true,
             "packageVerificationCode": {
                 "packageVerificationCodeValue": "41ebe1fc69c4a30bedeef11549a2e6a839803f93"
