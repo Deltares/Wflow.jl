@@ -1431,7 +1431,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <td style="text-align: left;">cm</td>
 <td style="text-align: left;">m</td>
 <td style="text-align: left;">✓</td>
-<td style="text-align: left;">-100.0</td>
+<td style="text-align: left;">-25.0</td>
 </tr>
 <tr class="dataRow even">
 <td style="text-align: left;"><code>vegetation_root__feddes_critical_pressure_head_h3_high</code></td>
@@ -2150,7 +2150,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <div id="48" class="cell" data-execution_count="1">
 <details class="code-fold">
 <summary>Code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb24"><pre class="sourceCode julia code-with-copy"><code class="sourceCode julia"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a><span class="fu">generate_table</span>(Wflow.LandHydrologySBM, <span class="op">:</span>demand_allocation_output; relative_widths <span class="op">=</span> [<span class="fl">3</span>, <span class="fl">3</span>, <span class="fl">1</span>, <span class="fl">1</span>, <span class="fl">2</span>])</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb24"><pre class="sourceCode julia code-with-copy"><code class="sourceCode julia"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a><span class="fu">generate_table</span>([Wflow.LandHydrologySBM, Wflow.Routing], <span class="op">:</span>demand_allocation_output; relative_widths <span class="op">=</span> [<span class="fl">3</span>, <span class="fl">3</span>, <span class="fl">1</span>, <span class="fl">1</span>, <span class="fl">2</span>])</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div class="cell-output cell-output-display">
 <table class="table-striped table-hover caption-top table table-sm small">
@@ -2188,14 +2188,14 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <td style="text-align: left;">m s⁻¹</td>
 </tr>
 <tr class="dataRow even">
-<td style="text-align: left;"><code>land_surface_water__abstraction_volume_flux</code></td>
-<td style="text-align: left;">Actual surface water abstraction</td>
+<td style="text-align: left;"><code>subsurface_water__abstraction_volume_flux</code></td>
+<td style="text-align: left;">Actual groundwater abstraction</td>
 <td style="text-align: left;">mm Δt⁻¹</td>
 <td style="text-align: left;">m s⁻¹</td>
 </tr>
 <tr class="dataRow odd">
-<td style="text-align: left;"><code>subsurface_water__abstraction_volume_flux</code></td>
-<td style="text-align: left;">Actual groundwater abstraction</td>
+<td style="text-align: left;"><code>river_water__abstraction_volume_flux</code></td>
+<td style="text-align: left;">Actual river water abstraction</td>
 <td style="text-align: left;">mm Δt⁻¹</td>
 <td style="text-align: left;">m s⁻¹</td>
 </tr>
