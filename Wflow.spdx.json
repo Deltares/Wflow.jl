@@ -3,12 +3,12 @@
     "dataLicense": "CC0-1.0",
     "SPDXID": "SPDXRef-DOCUMENT",
     "name": "Wflow.jl",
-    "documentNamespace": "https://github.com/Deltares/Wflow.jl/Wflow.spdx.json-09fcd037-57ac-4da9-82b6-0ee0deeb474e",
+    "documentNamespace": "https://github.com/Deltares/Wflow.jl/Wflow.spdx.json-44b4810a-32c4-439e-a08d-592f5329a6d2",
     "creationInfo": {
         "creators": [
             "Organization:  Deltares  (software@deltares.nl)"
         ],
-        "created": "2026-12-04T10:58:28Z",
+        "created": "2026-12-07T09:59:57Z",
         "comment": "Target Platform: Platform(\"x86_64\", \"linux\"; libgfortran_version = \"5.0.0\", cxxstring_abi = \"cxx11\", libc = \"glibc\", libstdcxx_version = \"3.4.30\", julia_version = \"1.13.4\")"
     },
     "comment": "Registries used for populating Package data:\nGeneral registry: https://github.com/JuliaRegistries/General.git\nOfficial general Julia package registry where people can\nregister any package they want without too much debate about\nnaming and without enforced standards on documentation or\ntesting. We nevertheless encourage documentation, testing and\nsome amount of consideration when choosing package names.\n",
@@ -3977,13 +3977,13 @@
         {
             "name": "StaticArrays",
             "SPDXID": "SPDXRef-StaticArrays-90137ffa-7385-5640-81b9-e52037218182",
-            "versionInfo": "1.9.25",
+            "versionInfo": "1.9.26",
             "supplier": "NOASSERTION",
             "originator": "NOASSERTION",
-            "downloadLocation": "git+https://github.com/JuliaArrays/StaticArrays.jl.git@c8bf24c3f713c724e7bceaf9d0bb6729dbd3c8cc",
+            "downloadLocation": "git+https://github.com/JuliaArrays/StaticArrays.jl.git@e2d2ac3446375f17ddd340b197c2ea9fffbb6daa",
             "filesAnalyzed": true,
             "packageVerificationCode": {
-                "packageVerificationCodeValue": "ea8254d44f1e004e24248d6f49b0ca09d613c250"
+                "packageVerificationCodeValue": "e053617739c281214b12ac3993b9795930c25079"
             },
             "homepage": "https://github.com/JuliaArrays/StaticArrays.jl.git",
             "sourceInfo": "Download Location is supplied by the General registry:\nhttps://github.com/JuliaRegistries/General.git\nThe hash supplied in Download Location is not the typical git commit hash. Instead it is a git tree hash. The easiest way to retrieve this version from the cloned repository is to use the command:\ngit archive --output=path/to/archive.tar <tree hash>",
@@ -4000,7 +4000,7 @@
                 {
                     "referenceCategory": "PACKAGE-MANAGER",
                     "referenceType": "purl",
-                    "referenceLocator": "pkg:julia/StaticArrays@1.9.25?uuid=90137ffa-7385-5640-81b9-e52037218182"
+                    "referenceLocator": "pkg:julia/StaticArrays@1.9.26?uuid=90137ffa-7385-5640-81b9-e52037218182"
                 }
             ]
         },
@@ -4181,13 +4181,13 @@
         {
             "name": "LoggingExtras",
             "SPDXID": "SPDXRef-LoggingExtras-e6f89c97-d47a-5376-807f-9c37f3926c36",
-            "versionInfo": "1.2.0",
+            "versionInfo": "1.3.0",
             "supplier": "NOASSERTION",
             "originator": "NOASSERTION",
-            "downloadLocation": "git+https://github.com/JuliaLogging/LoggingExtras.jl.git@f00544d95982ea270145636c181ceda21c4e2575",
+            "downloadLocation": "git+https://github.com/JuliaLogging/LoggingExtras.jl.git@0edd032d77e7582cb40e13f6873d1bdb1c0fd013",
             "filesAnalyzed": true,
             "packageVerificationCode": {
-                "packageVerificationCodeValue": "bcad5b09e24d216c8018ed0f8b9ef4c37fc53839"
+                "packageVerificationCodeValue": "065418be3ef91a1a45c1656523ca962507245d71"
             },
             "homepage": "https://github.com/JuliaLogging/LoggingExtras.jl.git",
             "sourceInfo": "Download Location is supplied by the General registry:\nhttps://github.com/JuliaRegistries/General.git\nThe hash supplied in Download Location is not the typical git commit hash. Instead it is a git tree hash. The easiest way to retrieve this version from the cloned repository is to use the command:\ngit archive --output=path/to/archive.tar <tree hash>",
@@ -4203,7 +4203,7 @@
                 {
                     "referenceCategory": "PACKAGE-MANAGER",
                     "referenceType": "purl",
-                    "referenceLocator": "pkg:julia/LoggingExtras@1.2.0?uuid=e6f89c97-d47a-5376-807f-9c37f3926c36"
+                    "referenceLocator": "pkg:julia/LoggingExtras@1.3.0?uuid=e6f89c97-d47a-5376-807f-9c37f3926c36"
                 }
             ]
         },
@@ -4529,13 +4529,13 @@
         {
             "name": "Adapt",
             "SPDXID": "SPDXRef-Adapt-79e6a3ab-5dfb-504d-930d-738a2a938a0e",
-            "versionInfo": "4.8.0",
+            "versionInfo": "4.8.1",
             "supplier": "NOASSERTION",
             "originator": "NOASSERTION",
-            "downloadLocation": "git+https://github.com/JuliaGPU/Adapt.jl.git@eec8a0ad4e4b673afba213931504c360fffb8f97",
+            "downloadLocation": "git+https://github.com/JuliaGPU/Adapt.jl.git@43b7434f232470bc07c45b4807d6ff44a27a827c",
             "filesAnalyzed": true,
             "packageVerificationCode": {
-                "packageVerificationCodeValue": "200d7d6bcb04c27f7f0df6638803c19dfdf3ca52"
+                "packageVerificationCodeValue": "5c34bc51bd4c44ddaca7c9fab6f1ed6d6d9690b9"
             },
             "homepage": "https://github.com/JuliaGPU/Adapt.jl.git",
             "sourceInfo": "Download Location is supplied by the General registry:\nhttps://github.com/JuliaRegistries/General.git\nThe hash supplied in Download Location is not the typical git commit hash. Instead it is a git tree hash. The easiest way to retrieve this version from the cloned repository is to use the command:\ngit archive --output=path/to/archive.tar <tree hash>",
@@ -4551,20 +4551,20 @@
                 {
                     "referenceCategory": "PACKAGE-MANAGER",
                     "referenceType": "purl",
-                    "referenceLocator": "pkg:julia/Adapt@4.8.0?uuid=79e6a3ab-5dfb-504d-930d-738a2a938a0e"
+                    "referenceLocator": "pkg:julia/Adapt@4.8.1?uuid=79e6a3ab-5dfb-504d-930d-738a2a938a0e"
                 }
             ]
         },
         {
             "name": "ArrayInterface",
             "SPDXID": "SPDXRef-ArrayInterface-4fba245c-0d91-5ea0-9b3e-6abc04ee57a9",
-            "versionInfo": "7.30.2",
+            "versionInfo": "7.31.0",
             "supplier": "NOASSERTION",
             "originator": "NOASSERTION",
-            "downloadLocation": "git+https://github.com/JuliaArrays/ArrayInterface.jl.git@1aec1ff0dcaa83a484e7f72097562fa3102c6722",
+            "downloadLocation": "git+https://github.com/JuliaArrays/ArrayInterface.jl.git@9b025f0bb87251c579ae2635fb300ee47c4befa4",
             "filesAnalyzed": true,
             "packageVerificationCode": {
-                "packageVerificationCodeValue": "34d4052d95c800bd913601382d2aed998174d04c"
+                "packageVerificationCodeValue": "327a4810d023b0c5e1ee4ca87714145e301ab4ea"
             },
             "homepage": "https://github.com/JuliaArrays/ArrayInterface.jl.git",
             "sourceInfo": "Download Location is supplied by the General registry:\nhttps://github.com/JuliaRegistries/General.git\nThe hash supplied in Download Location is not the typical git commit hash. Instead it is a git tree hash. The easiest way to retrieve this version from the cloned repository is to use the command:\ngit archive --output=path/to/archive.tar <tree hash>",
@@ -4580,7 +4580,7 @@
                 {
                     "referenceCategory": "PACKAGE-MANAGER",
                     "referenceType": "purl",
-                    "referenceLocator": "pkg:julia/ArrayInterface@7.30.2?uuid=4fba245c-0d91-5ea0-9b3e-6abc04ee57a9"
+                    "referenceLocator": "pkg:julia/ArrayInterface@7.31.0?uuid=4fba245c-0d91-5ea0-9b3e-6abc04ee57a9"
                 }
             ]
         },
