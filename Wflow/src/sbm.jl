@@ -206,6 +206,7 @@ end
 "Update soil water model component of `LandHydrologySBM` for a single timestep"
 function update_soil_water_model!(
         land_hydrology_model::LandHydrologySBM,
+        routing::Routing,
         domain::Domain,
         config::Config,
         dt::Float64,
@@ -227,7 +228,9 @@ function update_soil_water_model!(
     update_bc_soil_model!(
         soil,
         atmospheric_forcing,
-        (; interception, runoff, demand, allocation),
+        (; interception, runoff, demand, allocation, overland_flow = routing.overland_flow),
+        domain,
+        config,
         dt,
     )
     update_soil_water_model!(soil, atmospheric_forcing, (; snow, runoff, demand), config, dt)
