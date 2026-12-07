@@ -74,7 +74,7 @@ end
 function update_river_water_depth!(
         waterdepth_river::Vector{Float64},
         land_indices::Vector{Int},
-        river_flow_model::NoRiverFlowModel,
+        river_flow_model::RiverFlowExternalModel,
     )
     return nothing
 end
@@ -135,7 +135,7 @@ external river routing model, it is assumed that net river runoff is handled by 
 """
 function update_river_runoff_model!(
         open_water_runoff_model::OpenWaterRunoff,
-        river_flow_model::NoRiverFlowModel,
+        river_flow_model::RiverFlowExternalModel,
         potential_evaporation::Vector{Float64},
         river_fraction::Vector{Float64},
         dt::Float64,

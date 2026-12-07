@@ -57,9 +57,9 @@ end
     variables::V
 end
 
-"No-op for `NoRiverFlowModel` (river routing is switched off)."
+"No-op for `RiverFlowExternalModel` (river routing is switched off)."
 function update_river_flow_model!(
-        river_flow_model::NoRiverFlowModel,
+        river_flow_model::RiverFlowExternalModel,
         domain::Domain,
         clock::Clock,
     )

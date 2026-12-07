@@ -29,7 +29,7 @@ Struct for storing river boundary conditions when river routing is switched off.
 inflow is stored as it can be useful for an external river routing model. The `reservoir`
 boundary condition is set to `nothing`.
 """
-@with_kw struct NoRiverFlowBC
+@kwdef struct RiverFlowExternalBC
     n::Int
     # Lateral inflow [m³ s⁻¹]
     inwater::Vector{Float64} = zeros(n)
@@ -54,8 +54,8 @@ end
 Struct for storing boundary conditions, variables and allocation when river routing is
 switched off. River `allocation` is set to `NoAllocationRiverModel`.
 """
-@kwdef struct NoRiverFlowModel <: AbstractRiverFlowModel
-    boundary_conditions::NoRiverFlowBC
+@kwdef struct RiverFlowExternalModel <: AbstractRiverFlowModel
+    boundary_conditions::RiverFlowExternalBC
     variables::RiverFlowExternalVariables
     allocation::NoAllocationRiverModel
 end

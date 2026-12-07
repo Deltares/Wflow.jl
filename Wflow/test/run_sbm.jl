@@ -653,8 +653,8 @@ end
     model_river_off = Wflow.Model(config)
 
     @testset "types of no river routing" begin
-        @test isa(model_river_off.routing.river_flow, Wflow.NoRiverFlowModel)
-        @test isa(model_river_off.routing.river_flow.boundary_conditions, Wflow.NoRiverFlowBC)
+        @test isa(model_river_off.routing.river_flow, Wflow.RiverFlowExternalModel)
+        @test isa(model_river_off.routing.river_flow.boundary_conditions, Wflow.RiverFlowExternalBC)
         @test isnothing(model_river_off.routing.river_flow.boundary_conditions.reservoir)
         @test isa(model_river_off.routing.river_flow.allocation, Wflow.NoAllocationRiverModel)
     end

@@ -356,9 +356,9 @@ function compute_flow_balance!(
     return nothing
 end
 
-"No-op for `NoRiverFlowModel` (river routing is switched off)."
+"No-op for `RiverFlowExternalModel` (river routing is switched off)."
 function compute_flow_balance!(
-        river_flow_model::NoRiverFlowModel,
+        river_flow_model::RiverFlowExternalModel,
         water_balance::NoMassBalance,
         network::NetworkRiver,
         dt::Float64,
