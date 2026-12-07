@@ -57,34 +57,108 @@ function Model(config::Config, type::SbmModel)
     return model
 end
 
-"update the `sbm` model type for a single timestep"
-function update_model!(model::AbstractModel{<:SbmModel})
-    (; routing, land, domain, clock, config) = model
-    (; soil, runoff, demand) = land
-    (; kv_profile) = land.soil.parameters
-    (; subsurface_flow) = routing
-    (; boundary_conditions) = routing.subsurface_flow
+"Update the `sbm` or `sbm_gwf` model type for a single timestep"
+function update_model!(model::AbstractModel{<:Union{SbmModel, SbmGwfModel}})
+    update_interception_model!(model)
+    update_snow_model!(model)
+    update_glacier_model!(model)
+    update_open_water_runoff_model!(model)
+    update_water_demand_model!(model)
+    update_water_allocation_model!(model)
+    update_soil_water_model!(model)
+    update_land_surface_temperature!(model)
+    update_subsurface_flow_model!(model)
+    update_soil_water_storage!(model)
+    surface_routing!(model)
+    update_total_water_storage!(model)
+    return nothing
+end
 
-    update_land_hydrology_model!(land, routing, domain, config, clock.dt)
+"Update interception model component of model type `sbm` or `sbm_gwf for a single timestep"
+function update_interception_model!(model::AbstractModel{<:Union{SbmModel, SbmGwfModel}})
+    (; land, clock) = model
+    update_interception_model!(land, clock.dt)
+    return nothing
+end
+
+"Update snow model component of model type `sbm` or `sbm_gwf for a single timestep"
+function update_snow_model!(model::AbstractModel{<:Union{SbmModel, SbmGwfModel}})
+    (; land, domain, config, clock) = model
+    update_snow_model!(land, domain, config, clock.dt)
+    return nothing
+end
+
+"Update glacier model component of model type `sbm` or `sbm_gwf for a single timestep"
+function update_glacier_model!(model::AbstractModel{<:Union{SbmModel, SbmGwfModel}})
+    (; land, clock) = model
+    update_glacier_model!(land, clock.dt)
+    return nothing
+end
+
+"Update open water runoff model component of model type `sbm` or `sbm_gwf for a single timestep"
+function update_open_water_runoff_model!(model::AbstractModel{<:Union{SbmModel, SbmGwfModel}})
+    (; land, routing, domain, clock) = model
+    update_open_water_runoff_model!(land, routing, domain, clock.dt)
+    return nothing
+end
+
+"Update water demand model component of model type `sbm` or `sbm_gwf for a single timestep"
+function update_water_demand_model!(model::AbstractModel{<:Union{SbmModel, SbmGwfModel}})
+    (; land, config, clock) = model
+    update_water_demand_model!(land, config, clock.dt)
+    return nothing
+end
+
+"Update water allocation model component of model type `sbm` or `sbm_gwf for a single timestep"
+function update_water_allocation_model!(model::AbstractModel{<:Union{SbmModel, SbmGwfModel}})
+    (; land, routing, domain, clock) = model
+    update_water_allocation_model!(land, routing, domain, clock.dt)
+    return nothing
+end
+
+"Update soil water model component of model type `sbm` or `sbm_gwf for a single timestep"
+function update_soil_water_model!(model::AbstractModel{<:Union{SbmModel, SbmGwfModel}})
+    (; land, routing, domain, config, clock) = model
+    update_soil_water_model!(land, routing, domain, config, clock.dt)
+    return nothing
+end
+
+"Update land surface temperature model component of model type `sbm` or `sbm_gwf for a single timestep"
+function update_land_surface_temperature!(model::AbstractModel{<:Union{SbmModel, SbmGwfModel}})
+    (; land, domain, config) = model
+    update_land_surface_temperature!(land, domain, config)
+    return nothing
+end
+
+"Update subsurface flow model component of model type `sbm` for a single timestep"
+function update_subsurface_flow_model!(model::AbstractModel{<:SbmModel})
+
+    (; routing, land, domain, config, clock) = model
+    (; soil, allocation) = land
+    (; kv_profile) = soil.parameters
+    (; boundary_conditions) = routing.subsurface_flow
 
     # set river stage and storage (subsurface flow boundary)
     update_river_storage_stage!(boundary_conditions.river, routing.river_flow)
 
     # exchange of recharge [m s⁻¹] between SBM soil model and subsurface flow domain
-    boundary_conditions.recharge.variables.rate .= land.soil.variables.recharge
+    boundary_conditions.recharge.variables.rate .= soil.variables.recharge
     if do_water_demand(config)
         @. boundary_conditions.recharge.variables.rate -=
-            land.allocation.variables.actual_groundwater_abstraction
+            allocation.variables.actual_groundwater_abstraction
     end
 
     # update lateral subsurface flow domain (kinematic wave)
-    kh_layered_profile!(land.soil, routing.subsurface_flow, kv_profile)
-    update_subsurface_flow_model!(routing.subsurface_flow, land.soil, domain, clock.dt)
-    # update SBM soil model (runoff, unsaturated_layer_depth and saturated_water_depth)
-    update_soil_water_storage!(soil, (; runoff, demand, subsurface_flow), clock.dt)
+    kh_layered_profile!(soil, routing.subsurface_flow, kv_profile)
+    update_subsurface_flow_model!(routing.subsurface_flow, soil, domain, clock.dt)
 
-    surface_routing!(model)
-    update_total_water_storage!(model)
+    return nothing
+end
+
+"Update soil water storage of model type `sbm` for a single timestep"
+function update_soil_water_storage!(model::AbstractModel{<:Union{SbmModel, SbmGwfModel}})
+    (; land, routing, clock) = model
+    update_soil_water_storage!(land, routing, clock.dt)
     return nothing
 end
 
@@ -93,7 +167,6 @@ Update of the total water storage at the end of each timestep per model cell.
 """
 function update_total_water_storage!(model::AbstractModel{<:Union{SbmModel, SbmGwfModel}})
     (; routing, land, domain) = model
-
     update_total_water_storage!(land, domain, routing)
     return nothing
 end
