@@ -24,6 +24,7 @@ function Model(config::Config, type::SbmGwfModel)
         drains = config.model.drain__flag,
         constanthead = config.model.constanthead__flag,
         water_demand = do_water_demand(config),
+        surface_water_reinfiltration = config.model.land_surface_water_reinfiltration__flag,
     )...
 
     domain = Domain(dataset, config, type)
@@ -64,11 +65,10 @@ end
 function update_model!(model::AbstractModel{<:SbmGwfModel})
     (; routing, land, domain, clock, config) = model
     (; soil, runoff, demand) = land
-    (; boundary_conditions) = routing.subsurface_flow
+    (; subsurface_flow) = routing
+    (; boundary_conditions) = subsurface_flow
 
-    dt = tosecond(clock.dt)
-
-    update_land_hydrology_model!(land, routing, domain, config, dt)
+    update_land_hydrology_model!(land, routing, domain, config, clock.dt)
 
     # set river stage and storage (groundwater boundary)
     update_river_storage_stage!(boundary_conditions.river, routing.river_flow)
@@ -84,17 +84,17 @@ function update_model!(model::AbstractModel{<:SbmGwfModel})
     end
     # update groundwater domain
     update_subsurface_flow_model!(
-        routing.subsurface_flow,
+        subsurface_flow,
         soil,
         domain,
-        dt,
+        clock.dt,
         config.model.conductivity_profile,
     )
     # update SBM soil model (runoff, unsaturated_layer_depth and saturated_water_depth)
     update_soil_water_storage!(
         soil,
-        (; runoff, demand, subsurface_flow = routing.subsurface_flow),
-        dt,
+        (; runoff, demand, subsurface_flow),
+        clock.dt,
     )
 
     surface_routing!(model)

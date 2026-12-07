@@ -9,11 +9,3 @@ updates:
       all-actions:
         patterns:
           - "*"
-  - package-ecosystem: "julia"
-    directory: "/"
-    schedule:
-      interval: "monthly"
-    groups: # group all julia package updates into a single PR
-      all-julia-packages:
-        patterns:
-          - "*"

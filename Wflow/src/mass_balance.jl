@@ -220,7 +220,7 @@ function compute_land_hydrology_balance!(
     (; snow) = model.land
     (; area) = model.domain.land.parameters
     (; subsurface_flow) = model.routing
-    dt = tosecond(model.clock.dt)
+    (; dt) = model.clock
 
     # exclude recharge from computing total incoming and outgoing boundary fluxes for
     # groundwaterflow, other boundaries are required for the total soil water balance.
@@ -386,11 +386,12 @@ function compute_flow_balance!(
     )
     (; storage_prev, error, relative_error) = water_balance
     (; inwater) = overland_flow_model.boundary_conditions
-    (; qin_average, q_average, storage) = overland_flow_model.variables
+    (; qin_average, q_average, storage, reinfiltration_average) =
+        overland_flow_model.variables
 
     for i in eachindex(storage_prev)
         total_in = inwater[i] + qin_average[i]
-        total_out = q_average[i]
+        total_out = q_average[i] + reinfiltration_average[i]
         storage_rate = (storage[i] - storage_prev[i]) / dt
         error[i], relative_error[i] =
             compute_mass_balance_error(total_in, total_out, storage_rate)
@@ -503,7 +504,7 @@ function compute_flow_routing_balance!(model)
         overland_water_balance,
         subsurface_water_balance,
     ) = model.mass_balance.routing
-    dt = tosecond(model.clock.dt)
+    (; dt) = model.clock
 
     compute_flow_balance!(river_flow, river_water_balance, model.domain.river.network, dt)
     compute_flow_balance!(reservoir, reservoir_water_balance, dt)
@@ -521,7 +522,7 @@ function compute_flow_routing_balance!(
     (; reservoir) = river_flow.boundary_conditions
     (; overland_water_balance, reservoir_water_balance, subsurface_water_balance) =
         model.mass_balance.routing
-    dt = tosecond(model.clock.dt)
+    (; dt) = model.clock
 
     compute_flow_balance!(
         river_flow,
