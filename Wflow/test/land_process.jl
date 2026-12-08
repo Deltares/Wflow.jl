@@ -237,7 +237,9 @@ end
         f_infilt_reduction,
         dt,
     )
-    @test infiltration_excess ≈ 5.787037037037037e-9
+    @test infiltration_excess ≈ 5.208333333333333e-8
+    @test infiltration ≈ 2.662037037037037e-7
+    @test potential_infiltration ≈ infiltration + infiltration_excess
 end
 
 @testitem "unit: unsatzone_flow_layer" begin

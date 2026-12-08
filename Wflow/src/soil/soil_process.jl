@@ -27,10 +27,11 @@ function infiltration(
     soilinf = potential_infiltration * (1.0 - compacted_soil_area_fraction)
     pathinf = potential_infiltration * compacted_soil_area_fraction
 
-    max_infiltsoil = min(infiltration_capacity_soil * f_infiltration_reduction, soilinf)
+    infilt_cap_soil = infiltration_capacity_soil * f_infiltration_reduction * (1.0 - compacted_soil_area_fraction)
+    max_infiltsoil = min(infilt_cap_soil, soilinf)
 
-    max_infiltpath =
-        min(infiltration_capacity_compacted_soil * f_infiltration_reduction, pathinf)
+    infilt_cap_compact_soil = infiltration_capacity_compacted_soil * f_infiltration_reduction * compacted_soil_area_fraction
+    max_infiltpath = min(infilt_cap_compact_soil, pathinf)
 
     infiltration =
         min(max_infiltpath + max_infiltsoil, max(0.0, unsaturated_store_capacity / dt))

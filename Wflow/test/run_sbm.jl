@@ -666,7 +666,7 @@ end
         q = model.routing.river_flow.variables.q_average
         @test q[4009] ≈ 8.426693946008998 # pit/ outlet, CartesianIndex(141, 228)
         @test q[4020] ≈ 0.006370691658310787 # downstream of pit 4009, CartesianIndex(141, 229)
-        @test q[2508] ≈ 131.40633771165267 # pit/ outlet
+        @test q[2508] ≈ 131.4063074653519 # pit/ outlet
         @test q[5808] ≈ 0.11941506348341313  # pit/ outlet
     end
 end
