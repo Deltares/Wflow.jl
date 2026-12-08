@@ -26,8 +26,8 @@ function infiltration(
     soilinf = potential_infiltration * (1.0 - pathfrac)
     pathinf = potential_infiltration * pathfrac
 
-    max_infiltsoil = min(infiltcapsoil * f_infiltration_reduction, soilinf)
-    max_infiltpath = min(infiltcappath * f_infiltration_reduction, pathinf)
+    max_infiltsoil = min((1.0 - pathfrac) * infiltcapsoil * f_infiltration_reduction, soilinf)
+    max_infiltpath = min(pathfrac * infiltcappath * f_infiltration_reduction, pathinf)
     infiltsoilpath = min(max_infiltpath + max_infiltsoil, max(0.0, ustorecapacity))
 
     infiltexcess = (soilinf - max_infiltsoil) + (pathinf - max_infiltpath)

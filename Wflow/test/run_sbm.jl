@@ -69,7 +69,7 @@
         @test ds["temp_index"][:] ≈ [2.39]
         @test ds["temp_coord"][:] ≈ [2.39]
         @test keys(ds.dim) ==
-              ["time", "layer", "river_gauge__count", "temp_bycoord", "temp_byindex"]
+            ["time", "layer", "river_gauge__count", "temp_bycoord", "temp_byindex"]
     end
 
     @testset "NetCDF grid output" begin
@@ -130,7 +130,7 @@
         ssf = model.routing.subsurface_flow.variables.ssf
         @test sum(ssf) ≈ 6.402402446480845e7
         @test ssf[domain.land.network.order[1]] ≈ 716.946342729441
-        @test ssf[domain.land.network.order[end - 100]] ≈ 2331.8755866865095
+        @test ssf[domain.land.network.order[end-100]] ≈ 2331.8755866865095
         @test ssf[domain.land.network.order[end]] ≈ 288.194023554416
     end
 
@@ -161,7 +161,7 @@
         @test res.boundary_conditions.evaporation[1] ≈ 0.5400000810623169
     end
 
-    Wflow.close_files(model; delete_output = false)
+    Wflow.close_files(model; delete_output=false)
 
     # test without lateral snow transport
     tomlpath = joinpath(@__DIR__, "sbm_config.toml")
@@ -191,7 +191,7 @@
         snow = model.land.snow
         @test typeof(model.land.snow) == Wflow.NoSnowModel
     end
-    Wflow.close_files(model; delete_output = false)
+    Wflow.close_files(model; delete_output=false)
 end
 
 @testitem "Set pit and multithreading multiple basins" begin
@@ -217,7 +217,7 @@ end
         q = model.routing.river_flow.variables.q_av
         @test q[4009] ≈ 8.530643058728762 # pit/ outlet, CartesianIndex(141, 228)
         @test q[4020] ≈ 0.006777421086873858 # downstream of pit 4009, CartesianIndex(141, 229)
-        @test q[2508] ≈ 157.62957314333133 # pit/ outlet
+        @test q[2508] ≈ 157.62946787456644 # pit/ outlet
         @test q[5808] ≈ 0.12315549758606258 # pit/ outlet
     end
 end
@@ -262,7 +262,7 @@ end
         land = model.land
         @test land.atmospheric_forcing.precipitation[2] / precip[2] ≈ 2.0f0
         @test (land.atmospheric_forcing.potential_evaporation[100] - 1.50) / evap[100] ≈
-              3.0f0
+            3.0f0
         @test land.vegetation_parameters.leaf_area_index[100] / lai[100] ≈ 1.6f0
         @test (res.boundary_conditions.evaporation[2] - 1.50) / res_evap[2] ≈ 3.0f0
     end
@@ -283,7 +283,7 @@ end
         (; reservoir) = model.routing.river_flow.boundary_conditions
         @test model.routing.river_flow.boundary_conditions.external_inflow[44] ≈ 0.75
         @test model.routing.river_flow.boundary_conditions.actual_external_abstraction_av[44] ==
-              0.0
+            0.0
         @test model.routing.river_flow.variables.q_av[44] ≈ 11.030804046206692
         @test reservoir.boundary_conditions.external_inflow[2] == -1.0
         @test reservoir.boundary_conditions.actual_external_abstraction_av[2] == 1.0
@@ -307,7 +307,7 @@ end
         (; reservoir) = model.routing.river_flow.boundary_conditions
         @test model.routing.river_flow.boundary_conditions.external_inflow[44] ≈ 0.75
         @test model.routing.river_flow.boundary_conditions.actual_external_abstraction_av[44] ==
-              0.0
+            0.0
         @test model.routing.river_flow.variables.q_av[44] ≈ 10.987794338462843
         @test reservoir.boundary_conditions.external_inflow[2] == -1.0
         @test reservoir.boundary_conditions.actual_external_abstraction_av[2] == 1.0
@@ -369,7 +369,7 @@ end
         )
     end
 
-    Wflow.close_files(model; delete_output = false)
+    Wflow.close_files(model; delete_output=false)
 end
 
 @testitem "Local-inertial option for river flow river_routing" begin
@@ -415,7 +415,7 @@ end
         @test external_inflow[44] == -10.0
         @test q_av[44] ≈ 8.91270329923288
     end
-    Wflow.close_files(model; delete_output = false)
+    Wflow.close_files(model; delete_output=false)
 end
 
 @testitem "Local-inertial option for river and overland flow" begin
@@ -442,10 +442,10 @@ end
         @test qy[[26, 35, 631]] ≈ [0.14250747322975943, 1.7104332388870649, 0.0]
         h = model.routing.overland_flow.variables.h
         @test h[[26, 35, 631]] ≈
-              [0.07667600687087048, 0.009118671714274088, 0.00043168623432422086]
+            [0.07667600687087048, 0.009118671714274088, 0.00043168623432422086]
     end
 
-    Wflow.close_files(model; delete_output = false)
+    Wflow.close_files(model; delete_output=false)
 end
 
 @testitem "Local-inertial option for river flow including 1D floodplain schematization" begin
@@ -497,7 +497,7 @@ end
         flood_depth = Wflow.flood_depth(fp, flood_vol, flow_length[3], 3)
         @test flood_depth ≈ 0.46290938548779076
         @test (flood_depth - fp.depth[i1]) * fp.width[i2, 3] * flow_length[3] +
-              fp.storage[i1, 3] ≈ flood_vol
+            fp.storage[i1, 3] ≈ flood_vol
         # flood depth from flood storage (12000.0)
         flood_vol = 12000.0
         river.variables.storage[3] = flood_vol + river.parameters.bankfull_storage[3]
@@ -506,7 +506,7 @@ end
         flood_depth = Wflow.flood_depth(fp, flood_vol, flow_length[3], 3)
         @test flood_depth ≈ 0.6619575699132112
         @test (flood_depth - fp.depth[i1]) * fp.width[i2, 3] * flow_length[3] +
-              fp.storage[i1, 3] ≈ flood_vol
+            fp.storage[i1, 3] ≈ flood_vol
         # test extrapolation of segment
         flood_vol = 95000.0
         river.variables.storage[3] = flood_vol + river.parameters.bankfull_storage[3]
@@ -515,36 +515,36 @@ end
         flood_depth = Wflow.flood_depth(fp, flood_vol, flow_length[3], 3)
         @test flood_depth ≈ 2.749036625585836
         @test (flood_depth - fp.depth[i1]) * fp.width[i2, 3] * flow_length[3] +
-              fp.storage[i1, 3] ≈ flood_vol
+            fp.storage[i1, 3] ≈ flood_vol
         river.variables.storage[3] = 0.0 # reset storage
         # flow area and wetted perimeter based on hf
         h = 0.5
         i1, i2 = Wflow.interpolation_indices(h, fp.depth)
         @test Wflow.compute_flow_area(fp.width[i2, 3], fp.a[i1, 3], fp.depth[i1], h) ≈
-              49.64308797127469
+            49.64308797127469
         @test Wflow.wetted_perimeter(fp.p[i1, 3], fp.depth[i1], h) ≈ 70.28617594254938
         h = 1.5
         i1, i2 = Wflow.interpolation_indices(h, fp.depth)
         @test Wflow.compute_flow_area(fp.width[i2, 3], fp.a[i1, 3], fp.depth[i1], h) ≈
-              182.032315978456
+            182.032315978456
         @test Wflow.wetted_perimeter(fp.p[i1, 3], fp.depth[i1], h) ≈ 118.62585278276481
         h = 1.7
         i1, i2 = Wflow.interpolation_indices(h, fp.depth)
         @test Wflow.compute_flow_area(fp.width[i2, 3], fp.a[i1, 3], fp.depth[i1], h) ≈
-              228.36739676840216
+            228.36739676840216
         @test Wflow.wetted_perimeter(fp.p[i1, 3], fp.depth[i1], h) ≈ 119.02585278276482
         h = 3.2
         i1, i2 = Wflow.interpolation_indices(h, fp.depth)
         @test Wflow.compute_flow_area(fp.width[i2, 3], fp.a[i1, 3], fp.depth[i1], h) ≈
-              695.0377019748654
+            695.0377019748654
         @test Wflow.wetted_perimeter(fp.p[i1, 3], fp.depth[i1], h) ≈ 307.3730700179533
         h = 4.0
         i1, i2 = Wflow.interpolation_indices(h, fp.depth)
         @test Wflow.compute_flow_area(fp.width[i2, 3], fp.a[i1, 3], fp.depth[i1], h) ≈
-              959.816157989228
+            959.816157989228
         @test Wflow.wetted_perimeter(fp.p[i1, 3], fp.depth[i1], h) ≈ 308.9730700179533
         @test Wflow.compute_flow_area(fp.width[i2, 4], fp.a[i1, 4], fp.depth[i1], h) ≈
-              407.6395313908081
+            407.6395313908081
         @test Wflow.wetted_perimeter(fp.p[i1, 4], fp.depth[i1], h) ≈ 90.11775307900271
     end
 
@@ -585,7 +585,7 @@ end
         @test h[501] ≈ 0.39619634579736773
         @test h[5808] ≈ 2.000025759267394
     end
-    Wflow.close_files(model; delete_output = false)
+    Wflow.close_files(model; delete_output=false)
 
     # test different ksat profiles
     @testset "ksat profiles (SBM)" begin
@@ -627,9 +627,9 @@ end
             kvfrac = soil.parameters.kvfrac
             kv_z = Wflow.hydraulic_conductivity_at_depth(kv_profile, kvfrac, z, i, 2)
             @test kv_z ≈
-                  kvfrac[i][2] *
-                  kv_profile.exponential.kv_0[i] *
-                  exp(-kv_profile.exponential.f[i] * z)
+                kvfrac[i][2] *
+                kv_profile.exponential.kv_0[i] *
+                exp(-kv_profile.exponential.f[i] * z)
             kv_400 = Wflow.hydraulic_conductivity_at_depth(kv_profile, kvfrac, 400.0, i, 2)
             kv_1000 =
                 Wflow.hydraulic_conductivity_at_depth(kv_profile, kvfrac, 1000.0, i, 3)
@@ -648,7 +648,7 @@ end
             z = soil.variables.zi[i]
             kvfrac = soil.parameters.kvfrac
             @test Wflow.hydraulic_conductivity_at_depth(kv_profile, kvfrac, z, i, 2) ≈
-                  kv_profile.kv[i][2]
+                kv_profile.kv[i][2]
             Wflow.kh_layered_profile!(soil, subsurface_flow, kv_profile, 86400.0)
             @test subsurface_flow.parameters.kh_profile.kh[i] ≈ 47.508932674632355
             @test subsurface_flow.variables.ssfmax[i] ≈ 30.237094380100316
@@ -665,7 +665,7 @@ end
             z = soil.variables.zi[i]
             kvfrac = soil.parameters.kvfrac
             @test Wflow.hydraulic_conductivity_at_depth(kv_profile, kvfrac, z, i, 2) ≈
-                  kv_profile.kv[i][2]
+                kv_profile.kv[i][2]
             @test kv_profile.nlayers_kv[i] == 2
             Wflow.kh_layered_profile!(soil, subsurface_flow, kv_profile, 86400.0)
             @test subsurface_flow.parameters.kh_profile.kh[i] ≈ 33.76026208801769
@@ -684,7 +684,7 @@ end
             @test q[43] ≈ 9.661448841687085
         end
 
-        Wflow.close_files(model; delete_output = false)
+        Wflow.close_files(model; delete_output=false)
     end
 end
 
@@ -730,7 +730,7 @@ end
         @test all(e -> abs(e) < 1.2e-9, subsurface_water_balance.error)
         @test all(re -> abs(re) < 1e-9, subsurface_water_balance.relative_error)
     end
-    Wflow.close_files(model; delete_output = false)
+    Wflow.close_files(model; delete_output=false)
 end
 
 @testitem "water balance river local inertial routing" begin
@@ -750,7 +750,7 @@ end
         @test all(e -> abs(e) < 1e-9, river_water_balance.error)
         @test all(re -> abs(re) < 1e-9, river_water_balance.relative_error)
     end
-    Wflow.close_files(model; delete_output = false)
+    Wflow.close_files(model; delete_output=false)
 end
 
 @testitem "water balance river local inertial routing with floodplain" begin
@@ -769,7 +769,7 @@ end
         @test all(e -> abs(e) < 1e-9, river_water_balance.error)
         @test all(re -> abs(re) < 1e-9, river_water_balance.relative_error)
     end
-    Wflow.close_files(model; delete_output = false)
+    Wflow.close_files(model; delete_output=false)
 end
 
 @testitem "water balance river and land local inertial routing" begin
@@ -788,5 +788,5 @@ end
         @test all(e -> abs(e) < 1e-9, overland_water_balance.error)
         @test all(re -> abs(re) < 1e-9, overland_water_balance.relative_error)
     end
-    Wflow.close_files(model; delete_output = false)
+    Wflow.close_files(model; delete_output=false)
 end
