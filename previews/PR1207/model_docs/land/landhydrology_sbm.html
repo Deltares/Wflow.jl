@@ -1270,20 +1270,31 @@ n}\)</span> declines exponentially (if <span class="math inline">\(f_{\mathrm{Kv
 </section>
 <section id="infiltration" class="level3">
 <h3 class="anchored" data-anchor-id="infiltration">Infiltration</h3>
-<p>The water available for infiltration is taken as throughfall, stemflow, snow runoff and glaciermelt. Infiltration is determined separately for the compacted and non-compacted areas, as these have different infiltration capacities. The infiltration capacity of non-compacted areas is based on the vertical saturated conductivity at the soil surface <span class="math inline">\(\SIb{K_\mathrm{v0}}{mm\ t^{-1}}\)</span> and an optional multiplication factor <span class="math inline">\(\SIb{f_\mathrm{Kv,
-1}}{-}\)</span> to correct the vertical saturated hydraulic conductivity of the upper soil layer. Naturally, only the water that can be stored in the soil can infiltrate. If not all water can infiltrate, this is added as excess water to the runoff routing scheme.</p>
-<p>The infiltrating water is split in two parts, the part that falls on compacted areas and the part that falls on non-compacted areas. The maximum infiltration rate in these areas is calculated by taking the minimum of the infiltration capacity and the infiltration rate for these areas. The actual total infiltration rate is a function of the total infiltration rate (compacted and non-compacted areas) and the initial unsaturated storage capacity.</p>
-<p>Infiltration excess occurs when the infiltration capacity is smaller then the water available for infiltration. This amount of water becomes overland flow (infiltration excess overland flow). Saturation excess occurs when the (upper) soil becomes saturated and water cannot infiltrate anymore. This amount of water becomes overland flow (saturation excess overland flow).</p>
-<section id="infiltration-in-frozen-soils" class="level4">
-<h4 class="anchored" data-anchor-id="infiltration-in-frozen-soils">Infiltration in frozen soils</h4>
-<p>An optional reduction factor is applied to the infiltration capacity when snow is modelled, and the model setting <code>soil_infiltration_reduction__flag</code> is set to true:</p>
+<p>The water available for infiltration <span class="math inline">\(\SIb{F_\mathrm{available}}{mm\ t^{-1}}\)</span> into the soil (throughfall, stemflow, snow runoff and glaciermelt) is first added to the saturated parts of the grid cell, based on the river fraction <span class="math inline">\(\SIb{f_\mathrm{river}}{-}\)</span> and open-water fraction (excluding rivers) <span class="math inline">\(\SIb{f_\mathrm{open\ water}}{-}\)</span> within a grid cell as follows:</p>
+<p><span class="math display">\[
+\begin{gathered}
+    R_\mathrm{river} = f_\mathrm{river}\,F_\mathrm{available},\\
+    R_\mathrm{open\ water} = f_\mathrm{open\ water}\,F_\mathrm{available},
+\end{gathered}
+\]</span></p>
+<p>where <span class="math inline">\(\SIb{R_\mathrm{river}}{mm\ t^{-1}}\)</span> is runoff from the river fraction in a cell and <span class="math inline">\(\SIb{R_\mathrm{open\ water}}{mm\ t^{-1}}\)</span> is runoff from the open-water fraction in a cell. <span class="math inline">\(R_\mathrm{river}\)</span> and <span class="math inline">\(R_\mathrm{open\ water}\)</span> are later added to river and overland flow routing components, respectively. The infiltration rate of the remaining available water <span class="math inline">\(\SIb{F_\mathrm{available}}{mm\ t^{-1}}\)</span> into the soil is determined as:</p>
+<p><span class="math display">\[
+F_\mathrm{available} = F_\mathrm{available} - R_\mathrm{river} - R_\mathrm{open\ water}.
+\]</span></p>
+<p>The amount of water that can infiltrate is a function of:</p>
+<ul>
+<li>the infiltration capacity <span class="math inline">\(\SIb{c_\mathrm{infiltration, paved}}{mm\ t^{-1}}\)</span> of compacted soil (or paved area), defined for the complete grid cell, and the compacted soil area fraction <span class="math inline">\(\SIb{f_\mathrm{paved}}{-}\)</span> of a grid cell;</li>
+<li>the infiltration capacity of non-compacted soil (or unpaved area), defined for the complete grid cell, and the non-compacted soil area fraction <span class="math inline">\((1−f_\mathrm{paved})\)</span> of a grid cell, the infiltration capacity is based on the vertical saturated conductivity at the soil surface <span class="math inline">\(\SIb{K_\mathrm{v0}}{mm\ t^{-1}}\)</span> and an optional multiplication factor <span class="math inline">\(\SIb{f_\mathrm{Kv, 1}}{-}\)</span> to correct the vertical saturated hydraulic conductivity of the upper soil layer;</li>
+<li>the initial storage capacity of the unsaturated zone;</li>
+<li>an optional reduction factor <span class="math inline">\(f_\mathrm{frozen}\)</span> applied to the infiltration capacity when snow is modelled, and the model setting <code>soil_infiltration_reduction__flag</code> is set to true.</li>
+</ul>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb12"><pre class="sourceCode toml code-with-copy"><code class="sourceCode toml"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="kw">[model]</span></span>
 <span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a><span class="dt">soil_infiltration_reduction__flag</span> <span class="op">=</span> <span class="cn">true</span></span>
 <span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a><span class="dt">snow__flag</span> <span class="op">=</span> <span class="cn">true</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<p>This reduction factor depends on the near-surface soil temperature, which is modelled based on the approach of Wigmosta et al., 2009:</p>
+<p>The optional reduction factor depends on the near-surface soil temperature, which is modelled based on the approach of Wigmosta et al., 2009:</p>
 <p><span class="math display">\[
 T_\mathrm{soil}^t = T_\mathrm{soil}^{t-1} + w_\mathrm{soil}  (T_\mathrm{air} - T_\mathrm{soil}^{t-1}),
-\]</span> where <span class="math inline">\(\SIb{T_\mathrm{soil}^{t}}{\degree C}\)</span> is the near-surface soil temperature at time step <span class="math inline">\(t\)</span>, <span class="math inline">\(\SIb{T_a}{\degree C}\)</span> is air temperature at time step <span class="math inline">\(t\)</span>, <span class="math inline">\(\SIb{T_\mathrm{soil}^{t-1}}{\degree C}\)</span> is the near-surface soil temperature at the previous time step and <span class="math inline">\(\SIb{w_\mathrm{soil}}{t^{-1}}\)</span> is a weighting coefficient determined through calibration (default is 0.1125 for daily timesteps). The optional infiltration capacity reduction factor is based on the model parameter <span class="math inline">\(\SIb{f_\mathrm{red, frozen}}{-}\)</span> (default is 0.038) and the near-surface soil temperature as follows:</p>
+\]</span> where <span class="math inline">\(\SIb{T_\mathrm{soil}^{t}}{ᵒC}\)</span> is the near-surface soil temperature at time step <span class="math inline">\(t\)</span>, <span class="math inline">\(\SIb{T_a}{ᵒC}\)</span> is air temperature at time step <span class="math inline">\(t\)</span>, <span class="math inline">\(\SIb{T_\mathrm{soil}^{t-1}}{ᵒC}\)</span> is the near-surface soil temperature at the previous time step and <span class="math inline">\(\SIb{w_\mathrm{soil}}{t^{-1}}\)</span> is a weighting coefficient determined through calibration (default is 0.1125 for daily timesteps). The optional infiltration capacity reduction factor is based on the model parameter <span class="math inline">\(\SIb{f_\mathrm{red, frozen}}{-}\)</span> (default is 0.038) and the near-surface soil temperature as follows:</p>
 <p><span class="math display">\[
 \begin{gathered}
     b = \frac{1.0}{1.0 - f_\mathrm{red, frozen}}\\
@@ -1342,7 +1353,23 @@ T_\mathrm{soil}^t = T_\mathrm{soil}^{t-1} + w_\mathrm{soil}  (T_\mathrm{air} - T
 <p>Infiltration correction factor as a function of soil temperature</p>
 </div>
 </div>
-</section>
+<p>The infiltration rate of remaining available water is split into two parts, the part that falls on compacted areas <span class="math inline">\(F_\mathrm{available} f_\mathrm{paved}\)</span> and the part that falls on non-compacted areas <span class="math inline">\(F_\mathrm{available} (1 - f_\mathrm{paved})\)</span>. The maximum infiltration rate in these areas is calculated by taking the minimum of the infiltration capacity and the infiltration rate for these areas:</p>
+<p><span class="math display">\[
+\begin{gather}
+&amp;F_\mathrm{unpaved} = \mathrm{min}((1 - f_\mathrm{paved}) \; K_\mathrm{v0} \; f_\mathrm{Kv, 1} \; f_\mathrm{frozen}, F_\mathrm{available} (1 - f_\mathrm{paved})),
+\label{eq:infilt_unpaved}\\
+&amp;F_\mathrm{paved} = \mathrm{min}(f_\mathrm{paved} \; c_\mathrm{infiltration, paved} \; f_\mathrm{frozen}, F_\mathrm{available} f_\mathrm{paved}).
+\end{gather}
+\]</span></p>
+<p>The actual total infiltration rate <span class="math inline">\(\SIb{F_\mathrm{total}}{mm\ t^{-1}}\)</span> is a function of the total infiltration rate (compacted and non-compacted areas) and the initial unsaturated storage capacity <span class="math inline">\(\SIb{S^{t}_\mathrm{unsat, max}}{mm}\)</span>:</p>
+<p><span class="math display">\[
+F_\mathrm{total} = \mathrm{min}(F_\mathrm{unpaved} + F_\mathrm{paved}, S_\mathrm{unsat, max}).
+\]</span></p>
+<p>Finally, the infiltration excess water rate <span class="math inline">\(\SIb{F_\mathrm{excess}}{mm\ t^{-1}}\)</span> is determined as:</p>
+<p><span class="math display">\[
+F_\mathrm{excess} = (F_\mathrm{available} (1 - f_\mathrm{paved}) - F_\mathrm{unpaved}) + (F_\mathrm{available} f_\mathrm{paved} - F_\mathrm{paved}).
+\]</span></p>
+<p>This amount of water becomes overland flow (infiltration excess overland flow). Saturation excess occurs when the (upper) soil becomes saturated and water cannot infiltrate anymore. This amount of water becomes overland flow (saturation excess overland flow).</p>
 </section>
 <section id="capillary-rise" class="level3">
 <h3 class="anchored" data-anchor-id="capillary-rise">Capillary rise</h3>
