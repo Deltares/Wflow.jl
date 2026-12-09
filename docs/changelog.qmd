@@ -44,6 +44,11 @@ river_water__abstraction_volume_flux = "abstraction_river"
 - Default value for critical pressure head `h2` of Feddes reduction function, changed to -25
   cm. According to literature values, including calibration ranges, a value of -100 cm
   (field capacity) seems too low.
+- Computation of maximum infiltration rates for compacted soil (paved area) and
+  non-compacted soil (unpaved area) within a grid cell. Infiltration capacities for
+  compacted and non-compacted soil areas are defined for the complete grid cell, and should
+  be scaled by the compacted soil area fraction and non-compacted soil area fraction of a
+  grid cell, respectively.
 
 ## v1.0.4 - 2026-07-24
 
