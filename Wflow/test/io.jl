@@ -75,7 +75,7 @@ end
         "Excluding river routing is not supported for local inertial model with 1D river and 2D overland flow routing",
     ) Wflow.check_model_section!(config.model)
 
-    # setting pits
+    # setting pits without river kinematic wave routing
     config.model.river_routing__flag = true
     config.model.pit__flag = true
     config.model.river_routing = "local_inertial"
