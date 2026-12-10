@@ -664,6 +664,9 @@ end
     config.input.static["river_bottom_surface__slope"] = "RiverSlope"
     model_river_on = Wflow.Model(config)
 
+    (; area) = model_river_off.domain.land.parameters
+    (; land_indices) = model_river_off.domain.river.network
+
     Wflow.run_timestep!(model_river_off)
     Wflow.run_timestep!(model_river_on)
 
@@ -672,7 +675,11 @@ end
         @test mean(model_river_off.routing.overland_flow.variables.to_river_average) ≈ mean(model_river_on.routing.overland_flow.variables.to_river_average)
         @test mean(model_river_off.routing.subsurface_flow.variables.to_river_average) ≈ mean(model_river_on.routing.subsurface_flow.variables.to_river_average)
         @test mean(model_river_off.routing.overland_flow.boundary_conditions.inwater) ≈ mean(model_river_on.routing.overland_flow.boundary_conditions.inwater)
-        @test mean(model_river_off.routing.river_flow.boundary_conditions.inwater) ≠ mean(model_river_on.routing.river_flow.boundary_conditions.inwater)
+
+        model_river_off_inwater = model_river_off.routing.river_flow.boundary_conditions.inwater
+        model_river_on_inwater = model_river_on.routing.river_flow.boundary_conditions.inwater
+        net_runoff_river = model_river_on.land.runoff.variables.net_runoff_river[land_indices] .* area[land_indices]
+        @test mean(model_river_off_inwater) + mean(net_runoff_river) ≈ mean(model_river_on_inwater)
     end
 end
 
