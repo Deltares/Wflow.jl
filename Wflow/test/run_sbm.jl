@@ -1322,6 +1322,52 @@ end
     Wflow.close_files(model; delete_output = false)
 end
 
+@testitem "water balance sbm (kinematic wave routing), excluding river routing" begin
+    tomlpath = joinpath(@__DIR__, "sbm_no-river-routing_config.toml")
+    config = Wflow.Config(tomlpath)
+    config.dir_output = mktempdir()
+    config.model.water_mass_balance__flag = true
+    model = Wflow.Model(config)
+    (; land_water_balance, routing) = model.mass_balance
+    (; overland_water_balance, river_water_balance, subsurface_water_balance) = routing
+    Wflow.run_timestep!(model)
+
+    @test typeof(river_water_balance) == Wflow.NoMassBalance
+
+    @testset "water balance first timestep" begin
+        @test all(e -> abs(e) < 1.0e-9, land_water_balance.error)
+        @test all(re -> abs(re) < 1.0e-9, land_water_balance.relative_error)
+        @test all(e -> abs(e) < 1.0e-9, overland_water_balance.error)
+        @test all(re -> abs(re) < 6.6e11, overland_water_balance.relative_error)
+        inds = findall(x -> x > 1.0e-3, model.routing.overland_flow.variables.q_average)
+        @test all(re -> abs(re) < 1.0e-9, routing.overland_water_balance.relative_error[inds])
+        @test all(e -> abs(e) < 1.0e-9, subsurface_water_balance.error)
+        @test all(re -> abs(re) < 1.0e-9, subsurface_water_balance.relative_error)
+    end
+    Wflow.run_timestep!(model)
+    @testset "water balance second timestep" begin
+        @test all(e -> abs(e) < 1.0e-9, land_water_balance.error)
+        @test all(re -> abs(re) < 1.0e-9, land_water_balance.relative_error)
+        # Error for one cell in overland flow is relatively large. This is not captured by
+        # the test including river routing because the cell is part of a reservoir area
+        # (coverage), precipitation and evaporation are set to zero for the land domain in
+        # that case.
+        @test all(e -> abs(e) < 0.00038, routing.overland_water_balance.error)
+        idx = findall(e -> abs(e) > 1.0e-9, routing.overland_water_balance.error)
+        @test length(idx) == 1
+        inds = eachindex(routing.overland_water_balance.error)
+        inds = inds[1:end .!= idx]
+        @test all(e -> abs(e) < 1.0e-9, routing.overland_water_balance.error[inds])
+
+        @test all(re -> abs(re) < 5.4e11, routing.overland_water_balance.relative_error)
+        inds = findall(x -> x > 1.0e-3, model.routing.overland_flow.variables.q_average)
+        @test all(re -> abs(re) < 1.0e-9, routing.overland_water_balance.relative_error[inds])
+        @test all(e -> abs(e) < 1.0e-9, subsurface_water_balance.error)
+        @test all(re -> abs(re) < 1.0e-9, subsurface_water_balance.relative_error)
+    end
+    Wflow.close_files(model; delete_output = false)
+end
+
 @testitem "water balance river local inertial routing" begin
     tomlpath = joinpath(@__DIR__, "sbm_river-local-inertial_config.toml")
     config = Wflow.Config(tomlpath)
