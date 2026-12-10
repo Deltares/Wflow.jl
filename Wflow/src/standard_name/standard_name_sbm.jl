@@ -76,7 +76,7 @@ const sbm_standard_name_map = OrderedDict{String, ParameterMetadata}(
         lens = @optic(_.land.soil.parameters.infiltration_capacity_compacted_soil),
         unit = Unit(; mm = 1, d = -1),
         default = 10.0,
-        description = "Infiltration capacity of compacted areas",
+        description = "Infiltration capacity of compacted soil, defined for the complete grid cell",
         tags = [:soil_input],
     ),
     "compacted_soil__area_fraction" => ParameterMetadata(;
