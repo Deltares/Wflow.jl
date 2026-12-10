@@ -40,6 +40,52 @@
     @test_throws ErrorException Wflow.get_var(config, "not_set_in_TOML"; optional = false)
 end
 
+@testitem "Config model setting combinations" begin
+    tomlpath = joinpath(@__DIR__, "sbm_config.toml")
+    config = Wflow.Config(tomlpath)
+
+    # excluding river routing in combination with water demand
+    config.model.river_routing__flag = false
+    config.model.water_demand.nonpaddy__flag = true
+    config.model.water_demand._was_specified = true
+    @test_throws ErrorException(
+        "Excluding river routing is not supported for water demand and allocation modelling",
+    ) Wflow.check_model_section!(config.model)
+
+    # excluding river routing in combination with reservoir modelling
+    config.model.water_demand.nonpaddy__flag = false
+    config.model.water_demand._was_specified = false
+    config.model.reservoir__flag = true
+    @test_throws ErrorException(
+        "Excluding river routing is not supported for reservoir modelling",
+    ) Wflow.check_model_section!(config.model)
+
+    # excluding river routing in combination with 1D floodplain modelling
+    config.model.reservoir__flag = false
+    config.model.floodplain_1d__flag = true
+    @test_throws ErrorException(
+        "Excluding river routing is not supported for floodplain modelling",
+    ) Wflow.check_model_section!(config.model)
+
+    # excluding river routing in combination with local inertial modelling
+    config.model.floodplain_1d__flag = false
+    config.model.river_routing = "local_inertial"
+    config.model.land_routing = "local_inertial"
+    @test_throws ErrorException(
+        "Excluding river routing is not supported for local inertial model with 1D river and 2D overland flow routing",
+    ) Wflow.check_model_section!(config.model)
+
+    # setting pits without river kinematic wave routing
+    config.model.river_routing__flag = true
+    config.model.pit__flag = true
+    config.model.river_routing = "local_inertial"
+    config.model.land_routing = "kinematic_wave"
+    @test_logs (
+        :warn,
+        "Setting pits is only allowed for kinematic wave routing (river, overland and subsurface flow)",
+    ) Wflow.check_model_section!(config.model)
+end
+
 @testitem "unit: Clock constructor" begin
     using NCDatasets: NCDataset
     using CFTime: DateTimeProlepticGregorian, DateTimeStandard

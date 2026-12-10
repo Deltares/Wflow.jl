@@ -231,6 +231,7 @@ an underscore should not be specified in the TOML.
 function Config(path::AbstractString)
     dict = TOML.parsefile(path)
     config = Config(dict; path)
+    check_model_section!(config.model)
     return config
 end
 

@@ -642,6 +642,47 @@
     Wflow.close_files(model; delete_output = false)
 end
 
+@testitem "Run SBM without river routing" begin
+
+    using Statistics: mean
+
+    tomlpath = joinpath(@__DIR__, "sbm_no-river-routing_config.toml")
+    config = Wflow.Config(tomlpath)
+    config.dir_output = mktempdir()
+
+    model_river_off = Wflow.Model(config)
+
+    @testset "types of no river routing" begin
+        @test isa(model_river_off.routing.river_flow, Wflow.RiverFlowExternalModel)
+        @test isa(model_river_off.routing.river_flow.boundary_conditions, Wflow.RiverFlowExternalBC)
+        @test isnothing(model_river_off.routing.river_flow.boundary_conditions.reservoir)
+        @test isa(model_river_off.routing.river_flow.allocation, Wflow.NoAllocationRiverModel)
+    end
+
+    config.dir_output = mktempdir()
+    config.model.river_routing__flag = true
+    config.input.static["river_bottom_surface__slope"] = "RiverSlope"
+    model_river_on = Wflow.Model(config)
+
+    (; area) = model_river_off.domain.land.parameters
+    (; land_indices) = model_river_off.domain.river.network
+
+    Wflow.run_timestep!(model_river_off)
+    Wflow.run_timestep!(model_river_on)
+
+    @testset "compare outputs" begin
+        @test mean(model_river_off.land.soil.variables.net_runoff) ≈ mean(model_river_on.land.soil.variables.net_runoff)
+        @test mean(model_river_off.routing.overland_flow.variables.to_river_average) ≈ mean(model_river_on.routing.overland_flow.variables.to_river_average)
+        @test mean(model_river_off.routing.subsurface_flow.variables.to_river_average) ≈ mean(model_river_on.routing.subsurface_flow.variables.to_river_average)
+        @test mean(model_river_off.routing.overland_flow.boundary_conditions.inwater) ≈ mean(model_river_on.routing.overland_flow.boundary_conditions.inwater)
+
+        model_river_off_inwater = model_river_off.routing.river_flow.boundary_conditions.inwater
+        model_river_on_inwater = model_river_on.routing.river_flow.boundary_conditions.inwater
+        net_runoff_river = model_river_on.land.runoff.variables.net_runoff_river[land_indices] .* area[land_indices]
+        @test mean(model_river_off_inwater) + mean(net_runoff_river) ≈ mean(model_river_on_inwater)
+    end
+end
+
 @testitem "Set pit and multithreading multiple basins" begin
     using Dates
     # test for setting a pit and multithreading multiple basins (by setting 2 extra pits
@@ -1275,6 +1316,52 @@ end
         @test all(re -> abs(re) < 24.0, river_water_balance.relative_error)
         inds = findall(x -> x > 1.0e-3, model.routing.river_flow.variables.q_average)
         @test all(re -> abs(re) < 1.0e-9, river_water_balance.relative_error[inds])
+        @test all(e -> abs(e) < 1.0e-9, subsurface_water_balance.error)
+        @test all(re -> abs(re) < 1.0e-9, subsurface_water_balance.relative_error)
+    end
+    Wflow.close_files(model; delete_output = false)
+end
+
+@testitem "water balance sbm (kinematic wave routing), excluding river routing" begin
+    tomlpath = joinpath(@__DIR__, "sbm_no-river-routing_config.toml")
+    config = Wflow.Config(tomlpath)
+    config.dir_output = mktempdir()
+    config.model.water_mass_balance__flag = true
+    model = Wflow.Model(config)
+    (; land_water_balance, routing) = model.mass_balance
+    (; overland_water_balance, river_water_balance, subsurface_water_balance) = routing
+    Wflow.run_timestep!(model)
+
+    @test typeof(river_water_balance) == Wflow.NoMassBalance
+
+    @testset "water balance first timestep" begin
+        @test all(e -> abs(e) < 1.0e-9, land_water_balance.error)
+        @test all(re -> abs(re) < 1.0e-9, land_water_balance.relative_error)
+        @test all(e -> abs(e) < 1.0e-9, overland_water_balance.error)
+        @test all(re -> abs(re) < 6.6e11, overland_water_balance.relative_error)
+        inds = findall(x -> x > 1.0e-3, model.routing.overland_flow.variables.q_average)
+        @test all(re -> abs(re) < 1.0e-9, routing.overland_water_balance.relative_error[inds])
+        @test all(e -> abs(e) < 1.0e-9, subsurface_water_balance.error)
+        @test all(re -> abs(re) < 1.0e-9, subsurface_water_balance.relative_error)
+    end
+    Wflow.run_timestep!(model)
+    @testset "water balance second timestep" begin
+        @test all(e -> abs(e) < 1.0e-9, land_water_balance.error)
+        @test all(re -> abs(re) < 1.0e-9, land_water_balance.relative_error)
+        # Error for one cell in overland flow is relatively large. This is not captured by
+        # the test including river routing because the cell is part of a reservoir area
+        # (coverage), precipitation and evaporation are set to zero for the land domain in
+        # that case.
+        @test all(e -> abs(e) < 0.00038, routing.overland_water_balance.error)
+        idx = findall(e -> abs(e) > 1.0e-9, routing.overland_water_balance.error)
+        @test length(idx) == 1
+        inds = eachindex(routing.overland_water_balance.error)
+        inds = inds[1:end .!= idx]
+        @test all(e -> abs(e) < 1.0e-9, routing.overland_water_balance.error[inds])
+
+        @test all(re -> abs(re) < 5.4e11, routing.overland_water_balance.relative_error)
+        inds = findall(x -> x > 1.0e-3, model.routing.overland_flow.variables.q_average)
+        @test all(re -> abs(re) < 1.0e-9, routing.overland_water_balance.relative_error[inds])
         @test all(e -> abs(e) < 1.0e-9, subsurface_water_balance.error)
         @test all(re -> abs(re) < 1.0e-9, subsurface_water_balance.relative_error)
     end
