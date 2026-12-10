@@ -203,11 +203,11 @@ end
 function vertical_out(land_hydrology_model::LandHydrologySBM, i::Int)
     (; allocation, soil, runoff) = land_hydrology_model
     (; net_runoff, actual_evapotranspiration, actual_leakage) = soil.variables
-    (; net_runoff_river) = runoff.variables
+    (; runoff_river, actual_open_water_evaporation_river) = runoff.variables
     total_out =
         net_runoff[i] +
         actual_evapotranspiration[i] +
-        net_runoff_river[i] +
+        (runoff_river[i] - actual_open_water_evaporation_river[i]) +
         actual_leakage[i] +
         get_groundwater_abstraction_flux(allocation)[i]
     return total_out

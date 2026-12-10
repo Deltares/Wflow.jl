@@ -12,7 +12,7 @@ abstract type AbstractRunoffModel end
     # Actual evaporation from open water (land) [m s⁻¹]
     actual_open_water_evaporation_land::Vector{Float64} = fill(MISSING_VALUE, n)
     # Actual evaporation from river [m s⁻¹]
-    actual_open_water_evaporation_river::Vector{Float64} = fill(MISSING_VALUE, n)
+    actual_open_water_evaporation_river::Vector{Float64} = zeros(n)
 end
 
 "Struct for storing open water runoff boundary conditions"
