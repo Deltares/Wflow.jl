@@ -106,7 +106,7 @@
 end
 
 @testitem "Piave sbm_gwf model excluding river routing" begin
-    using NCDatasets
+    include("testing_utils.jl")
     using Statistics: mean
 
     tomlpath = joinpath(@__DIR__, "sbm_gwf_piave_demand_config.toml")
@@ -127,13 +127,8 @@ end
     (; flow_width, flow_length) = model.domain.river.parameters
     (; indices) = model.domain.river.network
 
-    # read river bankfull depth and set river `h` and `storage` (boundary condition for
-    # groundwater flow)
-    static_path = Wflow.input_path(config, config.input.path_static)
-    dataset = NCDataset(static_path)
-    bankfull_depth =
-        Wflow.ncread(dataset, config, "river_bank_water__depth", Wflow.Routing; sel = indices)
-    @. h = 0.5 * bankfull_depth
+    # set river `h` and `storage` (boundary condition for groundwater flow)
+    set_water_depth!(model.routing.river_flow, config, indices)
     @. storage = flow_width * flow_length * h
 
     Wflow.run_timestep!(model)

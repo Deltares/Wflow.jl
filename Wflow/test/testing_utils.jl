@@ -1,6 +1,7 @@
 using Statistics: mean
 using SpecialFunctions: expint
 using StaticArrays: SVector
+using NCDatasets: NCDataset
 
 "Return the first row of a Wflow output CSV file as a NamedTuple"
 function csv_first_row(path)
@@ -229,4 +230,20 @@ function test_means(obj::Any, means::Dict{Symbol})
         end
     end
     return isempty(failed)
+end
+
+function set_water_depth!(
+        river_model::Wflow.RiverFlowExternalModel,
+        config::Wflow.Config,
+        indices::Vector{CartesianIndex{2}};
+        f = 0.5
+    )
+    # read river bankfull depth and set river `h`
+    (; h) = river_model.variables
+    static_path = Wflow.input_path(config, config.input.path_static)
+    dataset = NCDataset(static_path)
+    bankfull_depth =
+        Wflow.ncread(dataset, config, "river_bank_water__depth", Wflow.Routing; sel = indices)
+    @. h = f * bankfull_depth
+    return nothing
 end
