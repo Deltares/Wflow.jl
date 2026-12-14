@@ -105,6 +105,44 @@
     Wflow.close_files(model; delete_output = false)
 end
 
+@testitem "Piave sbm_gwf model excluding river routing" begin
+    using NCDatasets
+    using Statistics: mean
+
+    tomlpath = joinpath(@__DIR__, "sbm_gwf_piave_demand_config.toml")
+    config = Wflow.Config(tomlpath)
+    config.dir_output = mktempdir()
+    config.model.river_routing__flag = false
+    config.model.reservoir__flag = false
+    config.input.cyclic = Wflow.InputEntries()
+    config.input.cyclic["vegetation__leaf_area_index"] = "LAI"
+    config.model.water_demand = Wflow.WaterDemandSubSection(; _was_specified = false)
+    config.output.netcdf_grid = Wflow.NetCDFGridSection(; _was_specified = false, path = "")
+    config.output.csv = Wflow.CSVSection(; _was_specified = false, path = "")
+
+    model = Wflow.Model(config)
+    (; h, storage) = model.routing.river_flow.variables
+    (; inwater) = model.routing.river_flow.boundary_conditions
+    (; flux_average) = model.routing.subsurface_flow.boundary_conditions.river.variables
+    (; flow_width, flow_length) = model.domain.river.parameters
+    (; indices) = model.domain.river.network
+
+    # read river bankfull depth and set river `h` and `storage` (boundary condition for
+    # groundwater flow)
+    static_path = Wflow.input_path(config, config.input.path_static)
+    dataset = NCDataset(static_path)
+    bankfull_depth =
+        Wflow.ncread(dataset, config, "river_bank_water__depth", Wflow.Routing; sel = indices)
+    @. h = 0.5 * bankfull_depth
+    @. storage = flow_width * flow_length * h
+    Wflow.run_timestep!(model)
+    @test mean(inwater) ≈ -0.021913010254557313
+    @test mean(flux_average) ≈ 0.12508948296429093
+    Wflow.run_timestep!(model)
+    @test mean(inwater) ≈ 0.09815837281841924
+    @test mean(flux_average) ≈ 0.011375994487087732
+end
+
 @testitem "water balance piave water demand (sbm_gwf model)" begin
     tomlpath = joinpath(@__DIR__, "sbm_gwf_piave_demand_config.toml")
     config = Wflow.Config(tomlpath)
