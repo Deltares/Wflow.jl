@@ -70,6 +70,8 @@ lint-sarif = { cmd = "julia --startup-file=no --project=utils/linting --module L
 ] }
 # Parameter metadata JSON generation
 parameter_metadata_json_gen = { cmd = "julia --startup-file=no --project=utils/export_parameter_data utils/export_parameter_data/export_parameter_data.jl" }
+# GitHub project board
+issue-status = "python utils/issue_status.py"
 
 [tasks.instantiate-julia]
 args = [{ "arg" = "cwd", "default" = "." }]
@@ -85,6 +87,7 @@ outputs = ["Wflow.spdx.json"]
 boto3 = "*"
 dvc = "*"
 dvc-s3 = "*"
+gh = "*"
 julia = { version = "==1.13.4", channel = "https://prefix.dev/julia-forge" }
 python-dotenv = "*"
 python = ">=3.10"
