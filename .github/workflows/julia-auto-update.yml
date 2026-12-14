@@ -15,9 +15,10 @@ jobs:
       - uses: prefix-dev/setup-pixi@9936258fee697aff89b3fed6ca1f80a382ef694e # v0.11.3
         with:
           pixi-version: "latest"
-      - name: Update Julia manifest file
+      - name: Update Julia manifest and SBOM files
         run: |
           pixi run update-manifest-julia
+          pixi run generate-sbom
           pixi run install-prek
           pixi run fix-check
         env:
