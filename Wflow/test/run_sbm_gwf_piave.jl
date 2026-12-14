@@ -135,12 +135,20 @@ end
         Wflow.ncread(dataset, config, "river_bank_water__depth", Wflow.Routing; sel = indices)
     @. h = 0.5 * bankfull_depth
     @. storage = flow_width * flow_length * h
+
     Wflow.run_timestep!(model)
-    @test mean(inwater) ≈ -0.021913010254557313
-    @test mean(flux_average) ≈ 0.12508948296429093
+
+    @testset "First timestep" begin
+        @test mean(inwater) ≈ -0.021913010254557313
+        @test mean(flux_average) ≈ 0.12508948296429093
+    end
+
     Wflow.run_timestep!(model)
-    @test mean(inwater) ≈ 0.09815837281841924
-    @test mean(flux_average) ≈ 0.011375994487087732
+
+    @testset "Second timestep" begin
+        @test mean(inwater) ≈ 0.09815837281841924
+        @test mean(flux_average) ≈ 0.011375994487087732
+    end
 end
 
 @testitem "water balance piave water demand (sbm_gwf model)" begin
