@@ -648,7 +648,7 @@ get_nonirrigation_returnflow(allocation_model::Union{AllocationLandModel, Alloca
     allocation_model.variables.non_irrigation_returnflow
 get_nonirrigation_returnflow(allocation_model::NoAllocationLandModel) =
     Zeros(allocation_model.n)
-get_groundwater_abstraction_flux(allocation_model::AllocationLandModel) =
+get_groundwater_abstraction_flux(allocation_model::Union{AllocationLandModel, AllocationLandExternalModel}) =
     allocation_model.variables.actual_groundwater_abstraction
 get_groundwater_abstraction_flux(allocation_model::NoAllocationLandModel) =
     Zeros(allocation_model.n)
