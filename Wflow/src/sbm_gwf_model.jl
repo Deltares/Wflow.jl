@@ -72,7 +72,6 @@ function update_model!(model::AbstractModel{<:SbmGwfModel})
 
     # set river stage and storage (groundwater boundary)
     update_river_storage_stage!(boundary_conditions.river, routing.river_flow)
-    # determine stable time step for groundwater flow
 
     # exchange of recharge between SBM soil model and groundwater flow domain
     # recharge rate groundwater is required in units [m s⁻¹]
