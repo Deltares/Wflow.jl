@@ -643,12 +643,13 @@
 end
 
 @testitem "Run SBM without river routing" begin
-
+    include("testing_utils.jl")
     using Statistics: mean
 
-    tomlpath = joinpath(@__DIR__, "sbm_no-river-routing_config.toml")
+    tomlpath = joinpath(@__DIR__, "sbm_config.toml")
     config = Wflow.Config(tomlpath)
     config.dir_output = mktempdir()
+    river_routing_off!(config)
 
     model_river_off = Wflow.Model(config)
 
@@ -1323,10 +1324,13 @@ end
 end
 
 @testitem "water balance sbm (kinematic wave routing), excluding river routing" begin
-    tomlpath = joinpath(@__DIR__, "sbm_no-river-routing_config.toml")
+    include("testing_utils.jl")
+    tomlpath = joinpath(@__DIR__, "sbm_config.toml")
     config = Wflow.Config(tomlpath)
     config.dir_output = mktempdir()
+    river_routing_off!(config)
     config.model.water_mass_balance__flag = true
+
     model = Wflow.Model(config)
     (; land_water_balance, routing) = model.mass_balance
     (; overland_water_balance, river_water_balance, subsurface_water_balance) = routing

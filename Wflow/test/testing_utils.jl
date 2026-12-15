@@ -247,3 +247,14 @@ function set_water_depth!(
     @. h = f * bankfull_depth
     return nothing
 end
+
+function river_routing_off!(config::Wflow.Config)
+
+    config.model.river_routing__flag = false
+    config.model.reservoir__flag = false
+    config.model.water_demand = Wflow.WaterDemandSubSection(; _was_specified = false)
+    config.output.netcdf_grid = Wflow.NetCDFGridSection(; _was_specified = false, path = "")
+    config.output.netcdf_scalar = Wflow.NetCDFScalarSection(; _was_specified = false, path = "")
+    config.output.csv = Wflow.CSVSection(; _was_specified = false, path = "")
+    return nothing
+end
