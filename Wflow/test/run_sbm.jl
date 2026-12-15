@@ -649,7 +649,9 @@ end
     tomlpath = joinpath(@__DIR__, "sbm_config.toml")
     config = Wflow.Config(tomlpath)
     config.dir_output = mktempdir()
-    river_routing_off!(config)
+    config.model.river_routing__flag = false
+    config.model.reservoir__flag = false
+    remove_output_sections!(config)
 
     model_river_off = Wflow.Model(config)
 
@@ -1328,7 +1330,9 @@ end
     tomlpath = joinpath(@__DIR__, "sbm_config.toml")
     config = Wflow.Config(tomlpath)
     config.dir_output = mktempdir()
-    river_routing_off!(config)
+    config.model.river_routing__flag = false
+    config.model.reservoir__flag = false
+    remove_output_sections!(config)
     config.model.water_mass_balance__flag = true
 
     model = Wflow.Model(config)

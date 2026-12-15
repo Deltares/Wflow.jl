@@ -285,7 +285,9 @@ end
     config.input.static["river_bottom__elevation"] = "zb_river"
     config.input.static["river_water__infiltration_conductance"] = "riverbed_cond"
     config.input.static["river_water__exfiltration_conductance"] = "riverbed_cond"
-    river_routing_off!(config)
+    config.model.river_routing__flag = false
+    config.model.reservoir__flag = false
+    remove_output_sections!(config)
 
     model = Wflow.Model(config)
 

@@ -112,7 +112,10 @@ end
     tomlpath = joinpath(@__DIR__, "sbm_gwf_piave_demand_config.toml")
     config = Wflow.Config(tomlpath)
     config.dir_output = mktempdir()
-    river_routing_off!(config)
+    config.model.river_routing__flag = false
+    config.model.reservoir__flag = false
+    remove_output_sections!(config)
+    config.model.water_demand = Wflow.WaterDemandSubSection(; _was_specified = false)
     config.input.cyclic = Wflow.InputEntries()
     config.input.cyclic["vegetation__leaf_area_index"] = "LAI"
 
