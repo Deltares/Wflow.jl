@@ -50,7 +50,7 @@ end
     config.model.water_demand._was_specified = true
     @test_throws ErrorException(
         "Excluding river routing is not supported for water demand and allocation modelling",
-    ) Wflow.check_model_section!(config.model)
+    ) Wflow.check_model_section!(config)
 
     # excluding river routing in combination with reservoir modelling
     config.model.water_demand.nonpaddy__flag = false
@@ -58,14 +58,14 @@ end
     config.model.reservoir__flag = true
     @test_throws ErrorException(
         "Excluding river routing is not supported for reservoir modelling",
-    ) Wflow.check_model_section!(config.model)
+    ) Wflow.check_model_section!(config)
 
     # excluding river routing in combination with 1D floodplain modelling
     config.model.reservoir__flag = false
     config.model.floodplain_1d__flag = true
     @test_throws ErrorException(
         "Excluding river routing is not supported for floodplain modelling",
-    ) Wflow.check_model_section!(config.model)
+    ) Wflow.check_model_section!(config)
 
     # excluding river routing in combination with local inertial modelling
     config.model.floodplain_1d__flag = false
@@ -73,7 +73,7 @@ end
     config.model.land_routing = "local_inertial"
     @test_throws ErrorException(
         "Excluding river routing is not supported for local inertial model with 1D river and 2D overland flow routing",
-    ) Wflow.check_model_section!(config.model)
+    ) Wflow.check_model_section!(config)
 
     # setting pits without river kinematic wave routing
     config.model.river_routing__flag = true
@@ -83,7 +83,7 @@ end
     @test_logs (
         :warn,
         "Setting pits is only allowed for kinematic wave routing (river, overland and subsurface flow)",
-    ) Wflow.check_model_section!(config.model)
+    ) Wflow.check_model_section!(config)
 end
 
 @testitem "unit: Clock constructor" begin

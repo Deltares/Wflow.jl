@@ -89,22 +89,20 @@ do_index(index_section::IndexSection) = index_section._was_specified
 subsurface_routing(config::Config) =
     config.model.type == ModelType.sbm ? RoutingType.kinematic_wave : nothing
 
-function check_pit_flag!(model_section::ModelSection)
-    (; type, river_routing, land_routing) = model_section
+function check_pit_flag!(config::Config)
+    (; type, river_routing, land_routing) = config.model
 
     pit_allowed = (type == ModelType.sbm) && (river_routing == RoutingType.kinematic_wave) && (land_routing == RoutingType.kinematic_wave)
 
-    if pit_allowed
-        return model_section
-    else
+    if !pit_allowed
         @warn "Setting pits is only allowed for kinematic wave routing (river, overland and subsurface flow)"
-        model_section.pit__flag = false
-        return model_section
+        config.model.pit__flag = false
     end
+    return nothing
 end
 
-function check_river_routing_flag(model_section::ModelSection)
-    (; water_demand, reservoir__flag, floodplain_1d__flag, land_routing) = model_section
+function check_river_routing_flag(config::Config)
+    (; water_demand, reservoir__flag, floodplain_1d__flag, land_routing) = config.model
 
     if water_demand._was_specified
         error("Excluding river routing is not supported for water demand and allocation modelling")
@@ -118,12 +116,13 @@ function check_river_routing_flag(model_section::ModelSection)
     return nothing
 end
 
-function check_model_section!(model_section::ModelSection)
-    if model_section.pit__flag
-        check_pit_flag!(model_section)
+function check_model_section!(config::Config)
+    (; type, pit__flag, river_routing__flag) = config.model
+    if pit__flag
+        check_pit_flag!(config)
     end
-    if !model_section.river_routing__flag
-        check_river_routing_flag(model_section)
+    if !river_routing__flag && type != ModelType.sediment
+        check_river_routing_flag(config)
     end
     return nothing
 end
