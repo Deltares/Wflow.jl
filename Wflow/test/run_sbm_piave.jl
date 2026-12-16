@@ -274,6 +274,48 @@ end
     end
 end
 
+@testitem "Piave (river subsurface exchange) excluding river routing" begin
+    include("testing_utils.jl")
+    using Statistics: mean
+
+    tomlpath = joinpath(@__DIR__, "sbm_piave_config.toml")
+    config = Wflow.Config(tomlpath)
+    config.dir_output = mktempdir()
+    config.model.river_subsurface_exchange_head_based__flag = true
+    config.input.static["river_bottom__elevation"] = "zb_river"
+    config.input.static["river_water__infiltration_conductance"] = "riverbed_cond"
+    config.input.static["river_water__exfiltration_conductance"] = "riverbed_cond"
+    config.model.river_routing__flag = false
+    config.model.reservoir__flag = false
+    remove_output_sections!(config)
+
+    model = Wflow.Model(config)
+
+    (; h, storage) = model.routing.river_flow.variables
+    (; inwater) = model.routing.river_flow.boundary_conditions
+    (; flux_average) = model.routing.subsurface_flow.boundary_conditions.river.variables
+    (; flow_width, flow_length) = model.domain.river.parameters
+    (; indices) = model.domain.river.network
+
+    # set river `h` and `storage` (boundary condition for groundwater flow)
+    set_water_depth!(model.routing.river_flow, config, indices)
+    @. storage = flow_width * flow_length * h
+
+    Wflow.run_timestep!(model)
+
+    @testset "First timestep" begin
+        @test mean(inwater) ≈ 0.5204433351611578
+        @test mean(flux_average) ≈ -0.35306658271415764
+    end
+
+    Wflow.run_timestep!(model)
+
+    @testset "Second timestep" begin
+        @test mean(inwater) ≈ 0.313613929961301
+        @test mean(flux_average) ≈ -0.18140076970686497
+    end
+end
+
 @testitem "Piave: reservoir without external negative inflow (sbm model)" begin
     # test cyclic reservoir external inflow
     tomlpath = joinpath(@__DIR__, "sbm_piave_demand_config.toml")

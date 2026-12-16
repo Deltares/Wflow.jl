@@ -82,11 +82,50 @@ do_csv(config::Config) = config.output.csv._was_specified
 do_netcdf_scalar(config::Config) = config.output.netcdf_scalar._was_specified
 do_netcdf_grid(config::Config) = config.output.netcdf_grid._was_specified
 do_cyclic(config::Config) = !haskey(config.input.cyclic, "_was_not_specified")
+slope_based_river_routing(config::Config) = (config.model.river_routing__flag) && (config.model.river_routing == RoutingType.kinematic_wave) || config.model.run_river_model__flag
 
 do_index(index_section::IndexSection) = index_section._was_specified
 
 subsurface_routing(config::Config) =
     config.model.type == ModelType.sbm ? RoutingType.kinematic_wave : nothing
+
+function check_pit_flag!(config::Config)
+    (; type, river_routing, land_routing) = config.model
+
+    pit_allowed = (type == ModelType.sbm) && (river_routing == RoutingType.kinematic_wave) && (land_routing == RoutingType.kinematic_wave)
+
+    if !pit_allowed
+        @warn "Setting pits is only allowed for kinematic wave routing (river, overland and subsurface flow)"
+        config.model.pit__flag = false
+    end
+    return nothing
+end
+
+function check_river_routing_flag(config::Config)
+    (; water_demand, reservoir__flag, floodplain_1d__flag, land_routing) = config.model
+
+    if water_demand._was_specified
+        error("Excluding river routing is not supported for water demand and allocation modelling")
+    elseif reservoir__flag
+        error("Excluding river routing is not supported for reservoir modelling")
+    elseif floodplain_1d__flag
+        error("Excluding river routing is not supported for floodplain modelling")
+    elseif land_routing == RoutingType.local_inertial
+        error("Excluding river routing is not supported for local inertial model with 1D river and 2D overland flow routing")
+    end
+    return nothing
+end
+
+function check_model_section!(config::Config)
+    (; type, pit__flag, river_routing__flag) = config.model
+    if pit__flag
+        check_pit_flag!(config)
+    end
+    if !river_routing__flag && type != ModelType.sediment
+        check_river_routing_flag(config)
+    end
+    return nothing
+end
 
 # Pretty printing the config
 function Base.show(io::IO, c::Config)

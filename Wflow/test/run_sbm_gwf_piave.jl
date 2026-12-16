@@ -105,6 +105,46 @@
     Wflow.close_files(model; delete_output = false)
 end
 
+@testitem "Piave sbm_gwf model excluding river routing" begin
+    include("testing_utils.jl")
+    using Statistics: mean
+
+    tomlpath = joinpath(@__DIR__, "sbm_gwf_piave_demand_config.toml")
+    config = Wflow.Config(tomlpath)
+    config.dir_output = mktempdir()
+    config.model.river_routing__flag = false
+    config.model.reservoir__flag = false
+    remove_output_sections!(config)
+    config.model.water_demand = Wflow.WaterDemandSubSection(; _was_specified = false)
+    config.input.cyclic = Wflow.InputEntries()
+    config.input.cyclic["vegetation__leaf_area_index"] = "LAI"
+
+    model = Wflow.Model(config)
+    (; h, storage) = model.routing.river_flow.variables
+    (; inwater) = model.routing.river_flow.boundary_conditions
+    (; flux_average) = model.routing.subsurface_flow.boundary_conditions.river.variables
+    (; flow_width, flow_length) = model.domain.river.parameters
+    (; indices) = model.domain.river.network
+
+    # set river `h` and `storage` (boundary condition for groundwater flow)
+    set_water_depth!(model.routing.river_flow, config, indices)
+    @. storage = flow_width * flow_length * h
+
+    Wflow.run_timestep!(model)
+
+    @testset "First timestep" begin
+        @test mean(inwater) ≈ -0.021913010254557313
+        @test mean(flux_average) ≈ 0.12508948296429093
+    end
+
+    Wflow.run_timestep!(model)
+
+    @testset "Second timestep" begin
+        @test mean(inwater) ≈ 0.09815837281841924
+        @test mean(flux_average) ≈ 0.011375994487087732
+    end
+end
+
 @testitem "water balance piave water demand (sbm_gwf model)" begin
     tomlpath = joinpath(@__DIR__, "sbm_gwf_piave_demand_config.toml")
     config = Wflow.Config(tomlpath)
