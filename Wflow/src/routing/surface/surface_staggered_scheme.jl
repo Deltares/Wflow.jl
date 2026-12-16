@@ -274,14 +274,14 @@ function init_staggered_river_flow(
     end
 
     n = length(domain.network.indices)
+    (; water_allocation) = config.model
     river_flow = RiverFlowModel(;
         timestepping,
         boundary_conditions,
         parameters,
         variables,
         floodplain,
-        allocation = do_water_demand_allocation(config) ? AllocationRiverModel(; n) :
-            NoAllocationRiverModel(n),
+        allocation = water_allocation == WaterAllocation.internal ? AllocationRiverModel(; n) : NoAllocationRiverModel(n),
         routing_method,
     )
     return river_flow

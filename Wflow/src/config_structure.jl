@@ -16,6 +16,7 @@ For configuration files we use TOML.
 @enumx LandTransportType yalinpart govers yalin
 @enumx RiverTransportType bagnold engelund yang kodatie molinas
 @enumx ReducerType maximum minimum mean median sum first last only
+@enumx WaterAllocation internal external none
 
 abstract type AbstractConfigSection end
 const PropertyDictType = PropertyDict{String, Any, Dict{String, Any}}
@@ -116,8 +117,8 @@ end
     river_transport::RiverTransportType.T = RiverTransportType.bagnold
     # Water demand
     water_demand::WaterDemandSubSection = WaterDemandSubSection(; _was_specified = false)
-    # Water allocation (external)
-    external_water_allocation__flag::Bool = false
+    # Water allocation
+    water_allocation::WaterAllocation.T = WaterAllocation.none
 end
 
 ###

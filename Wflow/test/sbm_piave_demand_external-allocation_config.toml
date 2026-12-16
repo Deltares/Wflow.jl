@@ -111,7 +111,7 @@ irrigated_non_paddy__irrigation_trigger_flag = "nonpaddy_irrigation_trigger"
 
 [model]
 type = "sbm"
-external_water_allocation__flag = true
+water_allocation = "external"
 snow_gravitational_transport__flag = true
 snow__flag = true
 cold_start__flag = false
