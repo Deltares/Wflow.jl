@@ -72,10 +72,10 @@ function update_model!(model::AbstractModel{<:SbmModel})
 
     # exchange of recharge [m s⁻¹] between SBM soil model and subsurface flow domain
     boundary_conditions.recharge.variables.rate .= soil.variables.recharge
-    if do_water_allocation(config)
-        @. boundary_conditions.recharge.variables.rate -=
-            land.allocation.variables.actual_groundwater_abstraction
-    end
+
+    boundary_conditions.recharge.variables.rate .=
+        soil.variables.recharge .- get_groundwater_abstraction_flux(land.allocation)
+
 
     # update lateral subsurface flow domain (kinematic wave)
     kh_layered_profile!(land.soil, routing.subsurface_flow, kv_profile)
