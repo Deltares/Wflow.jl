@@ -584,6 +584,8 @@ end
     actual_groundwater_abstraction::Vector{Float64} = zeros(n)
     # allocated water for irrigation [m s⁻¹]
     irrigation_allocation::Vector{Float64} = zeros(n)
+    # allocated water for non-irrigation [m s⁻¹]
+    non_irrigation_allocation::Vector{Float64} = zeros(n)
     # return flow from non irrigation [m s⁻¹]
     non_irrigation_returnflow::Vector{Float64} = zeros(n)
 end
