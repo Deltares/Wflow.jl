@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
 
-<title>No river routing – Wflow.jl</title>
+<title>Excluding river routing – Wflow.jl</title>
 <style>
 code{white-space: pre-wrap;}
 span.smallcaps{font-variant: small-caps;}
@@ -368,7 +368,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
       <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
         <i class="bi bi-layout-text-sidebar-reverse"></i>
       </button>
-        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../model_docs/parameters_intro.html">Model parameters and variables</a></li><li class="breadcrumb-item"><a href="../model_docs/parameters_no-river_routing.html">No river routing</a></li></ol></nav>
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../model_docs/parameters_intro.html">Model parameters and variables</a></li><li class="breadcrumb-item"><a href="../model_docs/parameters_no-river_routing.html">Excluding river routing</a></li></ol></nav>
         <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
         </a>
     </div>
@@ -504,7 +504,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../model_docs/parameters_no-river_routing.html" class="sidebar-item-text sidebar-link active">
- <span class="menu-text">No river routing</span></a>
+ <span class="menu-text">Excluding river routing</span></a>
   </div>
 </li>
           <li class="sidebar-item">
@@ -525,11 +525,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     <h2 id="toc-title">On this page</h2>
    
   <ul>
-  <li><a href="#excluding-river-routing" id="toc-excluding-river-routing" class="nav-link active" data-scroll-target="#excluding-river-routing">Excluding river routing</a>
-  <ul class="collapse">
-  <li><a href="#input" id="toc-input" class="nav-link" data-scroll-target="#input">Input</a></li>
+  <li><a href="#input" id="toc-input" class="nav-link active" data-scroll-target="#input">Input</a></li>
   <li><a href="#output" id="toc-output" class="nav-link" data-scroll-target="#output">Output</a></li>
-  </ul></li>
   </ul>
 </nav>
     </div>
@@ -537,9 +534,9 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <main class="content" id="quarto-document-content">
 
 
-<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../model_docs/parameters_intro.html">Model parameters and variables</a></li><li class="breadcrumb-item"><a href="../model_docs/parameters_no-river_routing.html">No river routing</a></li></ol></nav>
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../model_docs/parameters_intro.html">Model parameters and variables</a></li><li class="breadcrumb-item"><a href="../model_docs/parameters_no-river_routing.html">Excluding river routing</a></li></ol></nav>
 <div class="quarto-title">
-<h1 class="title">No river routing</h1>
+<h1 class="title">Excluding river routing</h1>
 </div>
 
 
@@ -556,9 +553,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </header>
 
 
-<section id="excluding-river-routing" class="level2">
-<h2 class="anchored" data-anchor-id="excluding-river-routing">Excluding river routing</h2>
-<p>For model types <code>sbm</code> and <code>sbm_gwf</code> it is possible to run without river flow routing, except for the local inertial river (1D) and land (2D) routing scheme. The following input parameters are required (e.g.&nbsp;to compute river fraction) and lateral inflow to river (output variable) is available for coupling with an external routing model. River evaporation and runoff (from precipitation) are not part of lateral inflow to river and should be computed by the external routing model.</p>
+<p>For model types <code>sbm</code> and <code>sbm_gwf</code> it is possible to run without river flow routing, except for the local inertial river (1D) and land (2D) routing scheme. The following input parameters are required (e.g.&nbsp;to compute river fraction) and lateral inflow to river (output variable) is available for coupling with an external routing model. For model type <code>sbm_gwf</code> and model type<code>sbm</code> with a head-dependent river flux boundary the river water depth and volume are required as input (boundary condition subsurface flow). River evaporation and runoff (from precipitation) are not part of lateral inflow to river and should be computed by the external routing model.</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode toml code-with-copy"><code class="sourceCode toml"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="kw">[model]</span></span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="dt">river_routing__flag</span> <span class="op">=</span> <span class="cn">false</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <section id="input" class="level3">
@@ -602,6 +597,20 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <td style="text-align: left;">m</td>
 <td style="text-align: left;">✓</td>
 </tr>
+<tr class="dataRow odd">
+<td style="text-align: left;"><code>river_water__depth</code></td>
+<td style="text-align: left;">River water depth</td>
+<td style="text-align: left;">m</td>
+<td style="text-align: left;">m</td>
+<td style="text-align: left;">✓</td>
+</tr>
+<tr class="dataRow even">
+<td style="text-align: left;"><code>river_water__volume</code></td>
+<td style="text-align: left;">River water volume</td>
+<td style="text-align: left;">m³</td>
+<td style="text-align: left;">m³</td>
+<td style="text-align: left;">✓</td>
+</tr>
 </tbody>
 </table>
 </div>
@@ -643,7 +652,6 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </div>
 
 
-</section>
 </section>
 
 <a onclick="window.scrollTo(0, 0); return false;" role="button" id="quarto-back-to-top"><i class="bi bi-arrow-up"></i> Back to top</a></main> <!-- /main -->
