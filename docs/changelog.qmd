@@ -141,6 +141,9 @@ floodplain_bottom_surface__slope = "floodplain_slope"
 - Default value for critical pressure head `h2` of Feddes reduction function, changed to -25
   cm. According to literature values, including calibration ranges, a value of -100 cm
   (field capacity) seems too low.
+- Adding drain flux to kinematic wave overland flow (`inwater`) when internal timestepping
+  is used by groundwater flow. Drain flux at last sub-timestep was used, replaced by average
+  drain flux `flux_av`.
 
 ## v1.0.4 - 2026-07-24
 
