@@ -240,6 +240,27 @@ end
     @test sum(q) ≈ 1.4233852635648338e-5
 end
 
+@testitem "Drain flux, inwater and internal timestepping" begin
+    tomlpath = joinpath(@__DIR__, "sbm_gwf_config.toml")
+    config = Wflow.Config(tomlpath)
+    config.model.subsurface_water_flow__alpha_coefficient = 0.001
+
+    model = Wflow.Model(config)
+    gwf = model.routing.subsurface_flow
+    drain = gwf.boundary_conditions.drain
+    idx = model.domain.drain.network.land_indices
+    area = model.domain.land.parameters.area[idx]
+
+    Wflow.run_timestep!(model)
+
+    net_runoff = model.land.soil.variables.net_runoff[idx[1]] * area[1]
+    inwater = model.routing.overland_flow.boundary_conditions.inwater[idx[1]]
+
+    @test drain.variables.flux_average[1] ≈ -2.0373447459781432e-7
+    @test drain.variables.flux[1] ≈ 0.0
+    @test -drain.variables.flux_average[1] + net_runoff ≈ inwater
+end
+
 @testitem "run wflow sbm_gwf" begin
     tomlpath = joinpath(@__DIR__, "sbm_gwf_config.toml")
     config = Wflow.Config(tomlpath)
