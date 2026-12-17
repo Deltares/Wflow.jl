@@ -220,11 +220,14 @@ end
 end
 
 @testitem "Piave water demand and external allocation" begin
-    using Statistics: mean
+    include("testing_utils.jl")
+    tomlpath = joinpath(@__DIR__, "sbm_piave_demand_config.toml")
 
-    tomlpath = joinpath(@__DIR__, "sbm_piave_demand_external-allocation_config.toml")
     config = Wflow.Config(tomlpath)
     config.dir_output = mktempdir()
+    config.model.water_allocation = "external"
+    remove_output_sections!(config)
+
     model = Wflow.Model(config)
     Wflow.run_timestep!(model)
 
