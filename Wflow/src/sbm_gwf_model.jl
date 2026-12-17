@@ -78,7 +78,7 @@ function update!(model::AbstractModel{<:SbmGwfModel})
         boundaries.river.variables.storage[i] = routing.river_flow.variables.storage[i]
     end
 
-    # determine stable time step for groundwater flow
+    # time step for groundwater flow [d]
     dt_gwf = (dt / tosecond(BASETIMESTEP)) # dt is in seconds (Float64)
 
     # exchange of recharge between SBM soil model and groundwater flow domain

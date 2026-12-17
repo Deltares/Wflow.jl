@@ -619,7 +619,7 @@ function update_lateral_inflow!(
     if config.model.drain__flag
         drain = subsurface_flow.boundaries.drain
         drainflux = zeros(length(net_runoff))
-        drainflux[drain.index] = -drain.variables.flux ./ tosecond(BASETIMESTEP)
+        drainflux[drain.index] = -drain.variables.flux_av ./ tosecond(BASETIMESTEP)
     else
         drainflux = 0.0
     end
