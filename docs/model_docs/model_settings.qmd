@@ -38,6 +38,11 @@ The Tables in this subsection show the available models settings for the model t
 : {.striped .hover}
 | `land_surface_water_reinfiltration__flag` | Include reinfiltration from overland flow | - | `false` |
 
+### External water allocation model
+| Setting | Description | Unit | Default |
+| ----- | ----- | -- | -- |
+| `external_water_allocation__flag` | External coupling with a water allocation model  | - | `false` |
+
 ### Routing method
 | Setting | Description | Unit | Default |
 | --- | ----- | - | - |

@@ -63,12 +63,14 @@ function LandHydrologySBM(dataset::NCDataset, config::Config, domain::DomainLand
     @. vegetation_parameters.rooting_depth =
         min(soil.parameters.soil_thickness * 0.99, vegetation_parameters.rooting_depth)
 
-    if do_water_demand(config)
+    demand = do_water_demand(config) ? DemandModel(dataset, config, indices) : NoDemandModel(; n)
+    (; water_allocation) = config.model
+    if water_allocation == WaterAllocation.internal
         allocation = AllocationLandModel(dataset, config, indices)
-        demand = DemandModel(dataset, config, indices)
+    elseif water_allocation == WaterAllocation.external
+        allocation = AllocationLandExternalModel(; n)
     else
         allocation = NoAllocationLandModel(n)
-        demand = NoDemandModel(; n)
     end
     if do_land_surface_temperature
         land_surface_temperature = LandSurfaceTemperatureModel(n)
@@ -130,7 +132,7 @@ function update_land_hydrology_model!(
     )
     update_open_water_runoff_model!(runoff, atmospheric_forcing, parameters, dt)
 
-    if do_water_demand(config)
+    if config.model.water_demand.nonpaddy__flag
         (; potential_transpiration) = soil.boundary_conditions
         (; h3_high, h3_low) = soil.parameters
         potential_transpiration!(potential_transpiration, interception)

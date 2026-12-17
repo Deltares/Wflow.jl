@@ -219,6 +219,23 @@ end
     @test domestic.variables.returnflow[[1, end]] ≈ [2.557552523083157e-9, 0.0]
 end
 
+@testitem "Piave water demand and external allocation" begin
+    include("testing_utils.jl")
+    tomlpath = joinpath(@__DIR__, "sbm_piave_demand_config.toml")
+
+    config = Wflow.Config(tomlpath)
+    config.dir_output = mktempdir()
+    config.model.water_allocation = "external"
+    remove_output_sections!(config)
+
+    model = Wflow.Model(config)
+    Wflow.run_timestep!(model)
+
+    @test isa(model.land.allocation, Wflow.AllocationLandExternalModel)
+    @test isa(model.land.allocation.variables, Wflow.AllocationLandExternalVariables)
+    @test isa(model.routing.river_flow.allocation, Wflow.NoAllocationRiverModel)
+end
+
 @testitem "Piave activate river boundary (river subsurface exchange)" begin
     using Statistics: mean
     tomlpath = joinpath(@__DIR__, "sbm_piave_config.toml")

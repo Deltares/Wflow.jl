@@ -230,3 +230,10 @@ function test_means(obj::Any, means::Dict{Symbol})
     end
     return isempty(failed)
 end
+
+function remove_output_sections!(config::Wflow.Config)
+    config.output.netcdf_grid = Wflow.NetCDFGridSection(; _was_specified = false, path = "")
+    config.output.netcdf_scalar = Wflow.NetCDFScalarSection(; _was_specified = false, path = "")
+    config.output.csv = Wflow.CSVSection(; _was_specified = false, path = "")
+    return nothing
+end

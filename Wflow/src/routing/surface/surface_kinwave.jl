@@ -114,12 +114,12 @@ function init_kinematic_wave_river_flow(
         reservoir::Union{ReservoirModel, Nothing},
     )
     (; indices) = domain.network
+    (; water_allocation) = config.model
     n = length(indices)
 
     timestepping = init_kinematic_wave_timestepping(config, n; domain = "river")
 
-    allocation =
-        do_water_demand(config) ? AllocationRiverModel(; n) : NoAllocationRiverModel(n)
+    allocation = water_allocation == WaterAllocation.internal ? AllocationRiverModel(; n) : NoAllocationRiverModel(n)
 
     variables = if config.model.floodplain_1d__flag
         # When floodplain is enabled, q_channel fields must be separate from q fields

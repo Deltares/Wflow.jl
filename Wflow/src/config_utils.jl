@@ -88,6 +88,22 @@ do_index(index_section::IndexSection) = index_section._was_specified
 subsurface_routing(config::Config) =
     config.model.type == ModelType.sbm ? RoutingType.kinematic_wave : nothing
 
+function check_water_demand!(config::Config)
+    (; water_allocation) = config.model
+    if do_water_demand(config) && water_allocation == WaterAllocation.none
+        config.model.water_allocation = WaterAllocation.internal
+        @warn "Water demand is enabled without an `internal` or `external` water allocation model, water allocation model is set to `internal`."
+    elseif !do_water_demand(config) && water_allocation != WaterAllocation.none
+        error("Water demand is not enabled in combination with `internal` or `external` water allocation computations")
+    end
+    return nothing
+end
+
+function check_model_section!(config::Config)
+    check_water_demand!(config)
+    return nothing
+end
+
 # Pretty printing the config
 function Base.show(io::IO, c::Config)
     println(io, "Wflow Config")
