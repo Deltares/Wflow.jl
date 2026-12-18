@@ -141,6 +141,8 @@ floodplain_bottom_surface__slope = "floodplain_slope"
 - Default value for critical pressure head `h2` of Feddes reduction function, changed to -25
   cm. According to literature values, including calibration ranges, a value of -100 cm
   (field capacity) seems too low.
+- Add non-irrigation return flow and drain flux to `runoff` of local inertial overland flow.
+  These two terms were missing.
 
 ## v1.0.4 - 2026-07-24
 

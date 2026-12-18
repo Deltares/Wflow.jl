@@ -1093,19 +1093,32 @@ Update boundary condition `runoff` local inertial overland flow model for a sing
 function update_bc_overland_flow_model!(
         overland_flow_model::OverlandFlowModel{<:LocalInertial},
         external_models::NamedTuple,
+        config::Config,
         domain::Domain,
         dt::Float64,
     )
-    (; soil, runoff, subsurface_flow) = external_models
+    (; soil, runoff, river_allocation, land_allocation, subsurface_flow) = external_models
     (; net_runoff) = soil.variables
     (; net_runoff_river) = runoff.variables
     (; area) = domain.land.parameters
+    (; cell_area) = domain.river.parameters
+    (; land_indices) = domain.drain.network
     river_indices = domain.river.network.land_indices
 
+    if config.model.drain__flag
+        drain = subsurface_flow.boundary_conditions.drain
+        drainflux = zeros(length(net_runoff))
+        drainflux[land_indices] = -drain.variables.flux_average
+    else
+        drainflux = 0.0
+    end
+
+    nonirrigation_returnflow = get_nonirrigation_returnflow(land_allocation)
     @. overland_flow_model.boundary_conditions.runoff =
-        (net_runoff + net_runoff_river) * area
+        (net_runoff + net_runoff_river + nonirrigation_returnflow) * area + drainflux
+
     overland_flow_model.boundary_conditions.runoff[river_indices] .+=
-        get_flux_to_river(subsurface_flow, river_indices)
+        get_flux_to_river(subsurface_flow, river_indices) .+ get_nonirrigation_returnflow(river_allocation) .* cell_area
 
     # infiltration volume [m³] from overland flow, applied in `local_inertial_update_water_depth!`
     @. overland_flow_model.boundary_conditions.infiltration_volume =
