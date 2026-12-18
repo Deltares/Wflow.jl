@@ -721,19 +721,32 @@ single timestep.
 function update_boundary_conditions!(
     model::LocalInertialOverlandFlow,
     external_models::NamedTuple,
+    config::Config,
     domain::Domain,
     dt::Float64,
 )
-    (; soil, runoff, subsurface_flow) = external_models
+    (; soil, runoff, river_allocation, land_allocation, subsurface_flow) = external_models
     (; net_runoff) = soil.variables
     (; net_runoff_river) = runoff.variables
     (; area) = domain.land.parameters
+    (; cell_area) = domain.river.parameters
     river_indices = domain.river.network.land_indices
 
-    @. model.boundary_conditions.runoff =
-        net_runoff / 1000.0 * area / dt + net_runoff_river * area * 0.001 / dt
+    if config.model.drain__flag
+        drain = subsurface_flow.boundaries.drain
+        drainflux = zeros(length(net_runoff))
+        drainflux[drain.index] = -drain.variables.flux_av ./ tosecond(BASETIMESTEP)
+    else
+        drainflux = 0.0
+    end
+
+    model.boundary_conditions.runoff .=
+        (net_runoff .+ net_runoff_river .+ get_nonirrigation_returnflow(land_allocation)) .*
+        area * 0.001 / dt .+ drainflux
+
     model.boundary_conditions.runoff[river_indices] .+=
-        get_flux_to_river(subsurface_flow, river_indices)
+        get_flux_to_river(subsurface_flow, river_indices) .+
+        get_nonirrigation_returnflow(river_allocation) .* cell_area .* 0.001 / dt
     return nothing
 end
 
