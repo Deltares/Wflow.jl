@@ -154,14 +154,14 @@ end
 
     @testset "river and land domain (local inertial)" begin
         q = model.routing.river_flow.variables.q_av
-        @test sum(q) ≈ 0.034153376823583735
-        @test q[6] ≈ 0.007979645156223385
-        @test q[13] ≈ 0.0005485472496903369
-        @test q[5] ≈ 0.008757093275644737
+        @test sum(q) ≈ 0.0341532025268293
+        @test q[6] ≈ 0.007979599733234888
+        @test q[13] ≈ 0.0005485451273093985
+        @test q[5] ≈ 0.008757043931253834
         h = model.routing.river_flow.variables.h
-        @test h[6] ≈ 0.09072771746166071
-        @test h[5] ≈ 0.08793512486538263
-        @test h[13] ≈ 0.09266296831143483
+        @test h[6] ≈ 0.09072697142760572
+        @test h[5] ≈ 0.087934401113484
+        @test h[13] ≈ 0.0926622093674447
         qx = model.routing.overland_flow.variables.qx
         qy = model.routing.overland_flow.variables.qy
         @test all(qx .== 0.0)

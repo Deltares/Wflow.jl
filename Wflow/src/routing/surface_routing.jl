@@ -57,14 +57,21 @@ function surface_routing!(
     model::Model{R},
 ) where {R <: Routing{<:LocalInertialOverlandFlow, <:LocalInertialRiverFlow}}
     (; routing, land, domain, clock, config) = model
-    (; soil, runoff) = land
+    (; soil, runoff, allocation) = land
     (; overland_flow, river_flow, subsurface_flow) = routing
     (; reservoir) = river_flow.boundary_conditions
 
     dt = tosecond(clock.dt)
     update_boundary_conditions!(
         overland_flow,
-        (; soil, runoff, subsurface_flow),
+        (;
+            soil,
+            runoff,
+            land_allocation = allocation,
+            river_allocation = river_flow.allocation,
+            subsurface_flow,
+        ),
+        config,
         domain,
         dt,
     )
