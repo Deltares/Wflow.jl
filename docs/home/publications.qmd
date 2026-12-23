@@ -13,7 +13,7 @@ v0.7.3, a spatially distributed hydrological model: from global data to local ap
 Geosci. Model Dev., 17, 3199–3234. <https://doi.org/10.5194/gmd-17-3199-2024>.
 
 To cite a specific software version please use the DOI provided in the Zenodo badge
-[![DOI](https://zenodo.org/badge/246787232.svg)](https://zenodo.org/badge/latestdoi/246787232),
+[![DOI](https://zenodo.org/badge/246787232.svg)](https://doi.org/10.5281/zenodo.4435053),
 that points to the latest release. The DOIs of previous versions are also available at Zenodo.
 If you use a snapshot of the development (without a DOI) please cite as follows:
 
