@@ -1,33 +1,30 @@
 """
     infiltration(
         potential_infiltration,
-        pathfrac,
+        pathfrac_soil,
         infiltcapsoil,
         infiltcappath,
         ustorecapacity,
-        f_infiltration_reduction,
     )
 
-Soil infiltration based on infiltration capacity soil `infiltcapsoil`, infiltration capacity
-paved area `infiltcappath` and unsaturated store capacity `ustorecapacity`. The infiltration
-capacity of the soil and paved area can be reduced with the infiltration reduction factor
-`f_infiltration_reduction`.
+Soil infiltration based on infiltration capacity non-compacted soil `infiltcapsoil`,
+infiltration capacity compacted soil `infiltcappath`, compacted soil fraction
+`pathfrac_soil` relative to total soil area and unsaturated store capacity `ustorecapacity`.
 """
 function infiltration(
     potential_infiltration,
-    pathfrac,
+    pathfrac_soil,
     infiltcapsoil,
     infiltcappath,
     ustorecapacity,
-    f_infiltration_reduction,
 )
     # First determine if the soil infiltration capacity can deal with the amount of water
-    # split between infiltration in undisturbed soil and paved areas (path).
-    soilinf = potential_infiltration * (1.0 - pathfrac)
-    pathinf = potential_infiltration * pathfrac
+    # split between infiltration in non-compacted soil and compacted soil areas.
+    soilinf = potential_infiltration * (1.0 - pathfrac_soil)
+    pathinf = potential_infiltration * pathfrac_soil
 
-    max_infiltsoil = min((1.0 - pathfrac) * infiltcapsoil * f_infiltration_reduction, soilinf)
-    max_infiltpath = min(pathfrac * infiltcappath * f_infiltration_reduction, pathinf)
+    max_infiltsoil = min(infiltcapsoil, soilinf)
+    max_infiltpath = min(infiltcappath, pathinf)
     infiltsoilpath = min(max_infiltpath + max_infiltsoil, max(0.0, ustorecapacity))
 
     infiltexcess = (soilinf - max_infiltsoil) + (pathinf - max_infiltpath)
@@ -229,20 +226,22 @@ function soil_evaporation_satured_store(
     return soilevapsat
 end
 
-"Return actual infiltration rate for soil `actinfiltsoil` and paved area `actinfiltpath`"
+"""
+Return actual infiltration rate for non-compacted soil area `actinfiltsoil` and compacted
+soil area `actinfiltpath`
+"""
 function actual_infiltration_soil_path(
     potential_infiltration,
     actinfilt,
     pathfrac,
     infiltcapsoil,
     infiltcappath,
-    f_infiltration_reduction,
 )
     soilinf = potential_infiltration * (1.0 - pathfrac)
     pathinf = potential_infiltration * pathfrac
     if actinfilt > 0.0
-        max_infiltsoil = min(infiltcapsoil * f_infiltration_reduction, soilinf)
-        max_infiltpath = min(infiltcappath * f_infiltration_reduction, pathinf)
+        max_infiltsoil = min(infiltcapsoil, soilinf)
+        max_infiltpath = min(infiltcappath, pathinf)
 
         actinfiltsoil = actinfilt * max_infiltsoil / (max_infiltpath + max_infiltsoil)
         actinfiltpath = actinfilt * max_infiltpath / (max_infiltpath + max_infiltsoil)

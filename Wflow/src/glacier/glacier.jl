@@ -67,8 +67,10 @@ function GlacierHbvParameters(
     dataset::NCDataset,
     config::Config,
     indices::Vector{CartesianIndex{2}},
+    land_parameters::LandParameters,
     dt::Second,
 )
+    (; water_fraction, river_fraction) = land_parameters
     g_ttm = ncread(
         dataset,
         config,
@@ -107,6 +109,8 @@ function GlacierHbvParameters(
         type = Float64,
         fill = 0.0,
     )
+    # limit glacier fraction by land fraction
+    glacier_frac = @. min(glacier_frac, max(1.0 - water_fraction - river_fraction), 0.0)
     max_snow_to_glacier = 8.0 * (dt / BASETIMESTEP)
     glacier_hbv_params =
         GlacierHbvParameters(; g_ttm, g_cfmax, g_sifrac, glacier_frac, max_snow_to_glacier)
@@ -118,10 +122,11 @@ function GlacierHbvModel(
     dataset::NCDataset,
     config::Config,
     indices::Vector{CartesianIndex{2}},
+    land_parameters::LandParameters,
     dt::Second,
     bc::SnowStateBC,
 )
-    params = GlacierHbvParameters(dataset, config, indices, dt)
+    params = GlacierHbvParameters(dataset, config, indices, land_parameters, dt)
     vars = GlacierVariables(dataset, config, indices)
     model =
         GlacierHbvModel(; boundary_conditions = bc, parameters = params, variables = vars)
