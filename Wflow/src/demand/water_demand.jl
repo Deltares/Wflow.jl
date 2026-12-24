@@ -169,8 +169,7 @@ by the infiltration capacity, taking into account limited irrigation efficiency 
 by a maximum irrigation rate.
 """
 function update_demand_gross!(model::NonPaddy, soil::SbmSoilModel)
-    (; hb, theta_s, theta_r, c, sumlayers, act_thickl, pathfrac, infiltcapsoil) =
-        soil.parameters
+    (; hb, theta_s, theta_r, c, sumlayers, soil_fraction, infiltcapsoil) = soil.parameters
     (;
         h3,
         ustorelayerthickness,
@@ -188,6 +187,7 @@ function update_demand_gross!(model::NonPaddy, soil::SbmSoilModel)
 
     for i in eachindex(irrigation_areas)
         if irrigation_areas[i] && irrigation_trigger[i]
+            max_irri_rate_nonpaddy_area = soil_fraction[i] * maximum_irrigation_rate[i]
             irri_dem_gross = 0.0
             for k in 1:n_unsatlayers[i]
                 # compute water demand only for root zone through root fraction per layer
@@ -210,7 +210,7 @@ function update_demand_gross!(model::NonPaddy, soil::SbmSoilModel)
 
                 # check if maximum irrigation rate has been applied at the previous time step.
                 max_irri_rate_applied =
-                    model.variables.demand_gross[i] == maximum_irrigation_rate[i]
+                    model.variables.demand_gross[i] == max_irri_rate_nonpaddy_area
                 if depletion >= raw # start irrigation
                     irri_dem_gross += depletion
                     # add depletion to irrigation gross demand when the maximum irrigation rate has been
@@ -221,11 +221,11 @@ function update_demand_gross!(model::NonPaddy, soil::SbmSoilModel)
             end
             # limit irrigation demand to infiltration capacity
             infiltration_capacity =
-                f_infiltration_reduction[i] * (1.0 - pathfrac[i]) * infiltcapsoil[i]
+                f_infiltration_reduction[i] * soil_fraction[i] * infiltcapsoil[i]
             irri_dem_gross = min(irri_dem_gross, infiltration_capacity)
             irri_dem_gross /= irrigation_efficiency[i]
             # limit irrigation demand to the maximum irrigation rate
-            irri_dem_gross = min(irri_dem_gross, maximum_irrigation_rate[i])
+            irri_dem_gross = min(irri_dem_gross, max_irri_rate_nonpaddy_area)
         else
             irri_dem_gross = 0.0
         end
@@ -246,8 +246,8 @@ end
 @with_kw struct PaddyParameters
     irrigation_efficiency::Vector{Float64}        # irrigation efficiency [-]
     maximum_irrigation_rate::Vector{Float64}      # maximum irrigation rate [mm Δt⁻¹]
-    irrigation_areas::Vector{Bool}          # irrigation areas [-]
-    irrigation_trigger::Vector{Bool}        # irrigation on or off [-]
+    irrigation_areas::Vector{Bool}                # irrigation areas [-]
+    irrigation_trigger::Vector{Bool}              # irrigation on or off [-]
     h_min::Vector{Float64}                        # minimum required water depth in the irrigated rice field [mm]
     h_opt::Vector{Float64}                        # optimal water depth in the irrigated rice fields [mm]
     h_max::Vector{Float64}                        # water depth when rice field starts spilling water (overflow) [mm]
@@ -371,25 +371,26 @@ get_evaporation(model::NoIrrigationPaddy) = Zeros(model.n)
 get_evaporation(model::Paddy) = model.variables.evaporation
 
 """
-    update_runoff!(model::Paddy, runoff)
+    update_runoff!(model::Paddy, runoff, soil_fraction)
 
 Update `runoff` based on the water depth `h_max` (paddy field starts spilling), and update
 the water depth `h` of the paddy irrigation model for a single timestep.
 """
-function update_runoff!(model::Paddy, runoff)
+function update_runoff!(model::Paddy, runoff, soil_fraction)
     for i in eachindex(model.parameters.irrigation_areas)
         if model.parameters.irrigation_areas[i]
-            paddy_runoff = max(runoff[i] - model.parameters.h_max[i], 0.0)
+            paddy_runoff =
+                max(runoff[i] - model.parameters.h_max[i] * soil_fraction[i], 0.0)
             model.variables.h[i] = runoff[i] - paddy_runoff
             runoff[i] = paddy_runoff
         end
     end
     return nothing
 end
-update_runoff!(model::NoIrrigationPaddy, runoff) = nothing
+update_runoff!(model::NoIrrigationPaddy, runoff, soil_fraction) = nothing
 
 """
-    update_demand_gross!(model::Paddy)
+    update_demand_gross!(model::Paddy, soil_fraction::Vector{Float64})
 
 Update gross water demand `demand_gross` of the paddy irrigation model for a single
 timestep.
@@ -399,7 +400,7 @@ is `true` (`on`) and when the paddy water depth `h` reaches below the minimum wa
 `h_min`. Irrigation is the amount required to reach the optimal paddy water depth `h_opt`,
 taking into account limited irrigation efficiency and limited by a maximum irrigation rate.
 """
-function update_demand_gross!(model::Paddy)
+function update_demand_gross!(model::Paddy, soil_fraction::Vector{Float64})
     (;
         irrigation_areas,
         irrigation_trigger,
@@ -412,18 +413,19 @@ function update_demand_gross!(model::Paddy)
     for i in eachindex(irrigation_areas)
         if irrigation_areas[i] && irrigation_trigger[i]
             # check if maximum irrigation rate has been applied at the previous time step.
-            max_irri_rate_applied = demand_gross[i] == maximum_irrigation_rate[i]
+            max_irri_rate_paddy_area = soil_fraction[i] * maximum_irrigation_rate[i]
+            max_irri_rate_applied = demand_gross[i] == max_irri_rate_paddy_area
             # start irrigation
             irr_depth_paddy = if h[i] < h_min[i]
-                h_opt[i] - h[i]
+                (h_opt[i] - h[i]) * soil_fraction[i]
             elseif h[i] < h_opt[i] && max_irri_rate_applied # continue irrigation
-                h_opt[i] - h[i]
+                (h_opt[i] - h[i]) * soil_fraction[i]
             else
                 0.0
             end
             irri_dem_gross = irr_depth_paddy / irrigation_efficiency[i]
             # limit irrigation demand to the maximum irrigation rate
-            irri_dem_gross = min(irri_dem_gross, maximum_irrigation_rate[i])
+            irri_dem_gross = min(irri_dem_gross, max_irri_rate_paddy_area)
         else
             irri_dem_gross = 0.0
         end
@@ -432,7 +434,7 @@ function update_demand_gross!(model::Paddy)
     return nothing
 end
 
-update_demand_gross!(model::NoIrrigationPaddy) = nothing
+update_demand_gross!(model::NoIrrigationPaddy, soil_fraction::Vector{Float64}) = nothing
 
 "Struct to store water demand model variables"
 @with_kw struct DemandVariables
@@ -1034,13 +1036,14 @@ water demand as part of the water `demand` model.
 """
 function update_water_demand!(model::Demand, soil::SbmSoilModel)
     (; nonpaddy, paddy, domestic, industry, livestock) = model
+    (; soil_fraction) = soil.parameters
 
     return_flow_fraction!(industry)
     return_flow_fraction!(domestic)
     return_flow_fraction!(livestock)
 
     update_demand_gross!(nonpaddy, soil)
-    update_demand_gross!(paddy)
+    update_demand_gross!(paddy, soil_fraction)
     update_demand_gross!(model)
 
     return nothing

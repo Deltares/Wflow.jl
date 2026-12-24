@@ -26,6 +26,8 @@
     river_fraction::Vector{Float64} = Float64[]
     # fraction of open water (excluding rivers) [-]
     water_fraction::Vector{Float64} = Float64[]
+    # correction factor land fraction [-]
+    f_land_fraction::Vector{Float64} = Float64[]
 end
 
 "Struct to store (shared) river parameters"
@@ -219,7 +221,8 @@ function LandParameters(dataset::NCDataset, config::Config, domain::Domain)
     river_location = river_mask(dataset, config, network)
     river_fraction = get_river_fraction(dataset, config, network, river_location, area)
 
-    water_fraction = get_water_fraction(dataset, config, network, river_fraction)
+    water_fraction, f_land_fraction =
+        get_water_fraction(dataset, config, network, river_fraction)
 
     land_area = @. (1.0 - river_fraction) * area
     surface_flow_width =
@@ -249,6 +252,7 @@ function LandParameters(dataset::NCDataset, config::Config, domain::Domain)
         reservoir_coverage,
         river_fraction,
         water_fraction,
+        f_land_fraction,
     )
     return land_parameters
 end
@@ -319,8 +323,14 @@ function get_water_fraction(
         defaults = 0.0,
         type = Float64,
     )
+    # internal computed river fraction can be larger than open water fraction input.
+    # correction factor for land fraction `f_land_fraction` can be used to scale land cover
+    # fractions.
+    f_land_fraction = bounded_divide.(1.0 .- river_fraction, 1.0 .- water_fraction)
+
+    # correct water fraction using internal computed river fraction
     water_fraction = max.(water_fraction .- river_fraction, 0.0)
-    return water_fraction
+    return water_fraction, f_land_fraction
 end
 
 "Return river fraction"
