@@ -1270,21 +1270,15 @@ n}\)</span> declines exponentially (if <span class="math inline">\(f_{\mathrm{Kv
 </section>
 <section id="infiltration" class="level3">
 <h3 class="anchored" data-anchor-id="infiltration">Infiltration</h3>
-<p>The water available for infiltration <span class="math inline">\(\SIb{F_\mathrm{available}}{mm\ t^{-1}}\)</span> into the soil (throughfall, stemflow, snow runoff and glaciermelt) is first added to the saturated parts of the grid cell, based on the river fraction <span class="math inline">\(\SIb{f_\mathrm{river}}{-}\)</span> and open-water fraction (excluding rivers) <span class="math inline">\(\SIb{f_\mathrm{open\ water}}{-}\)</span> within a grid cell as follows:</p>
+<p>The water available for infiltration into the soil <span class="math inline">\(\SIb{F_\mathrm{soil, available}}{mm\
+t^{-1}}\)</span> is based on the total soil fraction <span class="math inline">\(\SIb{f_\mathrm{soil}}{-}\)</span> (compacted and non-compacted) of the grid cell and the total available water for infiltration <span class="math inline">\(\SIb{F_\mathrm{available}}{mm\ t^{-1}}\)</span> (throughfall, stemflow, snow runoff and glaciermelt) as follows:</p>
 <p><span class="math display">\[
-\begin{gathered}
-    R_\mathrm{river} = f_\mathrm{river}\,F_\mathrm{available},\\
-    R_\mathrm{open\ water} = f_\mathrm{open\ water}\,F_\mathrm{available},
-\end{gathered}
-\]</span></p>
-<p>where <span class="math inline">\(\SIb{R_\mathrm{river}}{mm\ t^{-1}}\)</span> is runoff from the river fraction in a cell and <span class="math inline">\(\SIb{R_\mathrm{open\ water}}{mm\ t^{-1}}\)</span> is runoff from the open-water fraction in a cell. <span class="math inline">\(R_\mathrm{river}\)</span> and <span class="math inline">\(R_\mathrm{open\ water}\)</span> are later added to river and overland flow routing components, respectively. The infiltration rate of the remaining available water <span class="math inline">\(\SIb{F_\mathrm{available}}{mm\ t^{-1}}\)</span> into the soil is determined as:</p>
-<p><span class="math display">\[
-F_\mathrm{available} = F_\mathrm{available} - R_\mathrm{river} - R_\mathrm{open\ water}.
+F_\mathrm{soil, available} = f_\mathrm{soil} F_\mathrm{available}.
 \]</span></p>
 <p>The amount of water that can infiltrate is a function of:</p>
 <ul>
 <li>the infiltration capacity <span class="math inline">\(\SIb{c_\mathrm{infiltration, paved}}{mm\ t^{-1}}\)</span> of compacted soil (or paved area), defined for the complete grid cell, and the compacted soil area fraction <span class="math inline">\(\SIb{f_\mathrm{paved}}{-}\)</span> of a grid cell;</li>
-<li>the infiltration capacity of non-compacted soil (or unpaved area), defined for the complete grid cell, and the non-compacted soil area fraction <span class="math inline">\((1−f_\mathrm{paved})\)</span> of a grid cell, the infiltration capacity is based on the vertical saturated conductivity at the soil surface <span class="math inline">\(\SIb{K_\mathrm{v0}}{mm\ t^{-1}}\)</span> and an optional multiplication factor <span class="math inline">\(\SIb{f_\mathrm{Kv, 1}}{-}\)</span> to correct the vertical saturated hydraulic conductivity of the upper soil layer;</li>
+<li>the infiltration capacity of non-compacted soil (or unpaved area), defined for the complete grid cell, and the non-compacted soil area fraction <span class="math inline">\(f_\mathrm{unpaved}\)</span> of a grid cell, the infiltration capacity is based on the vertical saturated conductivity at the soil surface <span class="math inline">\(\SIb{K_\mathrm{v0}}{mm\ t^{-1}}\)</span> and an optional multiplication factor <span class="math inline">\(\SIb{f_\mathrm{Kv, 1}}{-}\)</span> to correct the vertical saturated hydraulic conductivity of the upper soil layer;</li>
 <li>the initial storage capacity of the unsaturated zone;</li>
 <li>an optional reduction factor <span class="math inline">\(f_\mathrm{frozen}\)</span> applied to the infiltration capacity when snow is modelled, and the model setting <code>soil_infiltration_reduction__flag</code> is set to true.</li>
 </ul>
@@ -1353,12 +1347,13 @@ T_\mathrm{soil}^t = T_\mathrm{soil}^{t-1} + w_\mathrm{soil}  (T_\mathrm{air} - T
 <p>Infiltration correction factor as a function of soil temperature</p>
 </div>
 </div>
-<p>The infiltration rate of remaining available water is split into two parts, the part that falls on compacted areas <span class="math inline">\(F_\mathrm{available} f_\mathrm{paved}\)</span> and the part that falls on non-compacted areas <span class="math inline">\(F_\mathrm{available} (1 - f_\mathrm{paved})\)</span>. The maximum infiltration rate in these areas is calculated by taking the minimum of the infiltration capacity and the infiltration rate for these areas:</p>
+<p>The infiltration rate for the total soil fraction is split into two parts, the part that falls on paved areas <span class="math inline">\(F_\mathrm{soil,available} \frac{f_\mathrm{paved}}{f_\mathrm{soil}}\)</span> and the part that falls on unpaved areas <span class="math inline">\(F_\mathrm{soil,available}
+(1-\frac{f_\mathrm{paved}}{f_\mathrm{soil}})\)</span>. The maximum infiltration rate in these areas is calculated by taking the minimum of the infiltration capacity and the infiltration rate for these areas:</p>
 <p><span class="math display">\[
 \begin{gather}
-&amp;F_\mathrm{unpaved} = \mathrm{min}((1 - f_\mathrm{paved}) \; K_\mathrm{v0} \; f_\mathrm{Kv, 1} \; f_\mathrm{frozen}, F_\mathrm{available} (1 - f_\mathrm{paved})),
-\label{eq:infilt_unpaved}\\
-&amp;F_\mathrm{paved} = \mathrm{min}(f_\mathrm{paved} \; c_\mathrm{infiltration, paved} \; f_\mathrm{frozen}, F_\mathrm{available} f_\mathrm{paved}).
+&amp;F_\mathrm{unpaved} = \mathrm{min}(f_\mathrm{unpaved} \; K_\mathrm{v0} \; f_\mathrm{Kv, 1} \; f_\mathrm{frozen}, F_\mathrm{soil,available} (1 - \frac{f_\mathrm{paved}}{f_\mathrm{soil}})),
+\\
+&amp;F_\mathrm{paved} = \mathrm{min}(f_\mathrm{paved} \; c_\mathrm{infiltration,paved} \; f_\mathrm{frozen}, F_\mathrm{soil,available} \frac{f_\mathrm{paved}}{f_\mathrm{soil}}).
 \end{gather}
 \]</span></p>
 <p>The actual total infiltration rate <span class="math inline">\(\SIb{F_\mathrm{total}}{mm\ t^{-1}}\)</span> is a function of the total infiltration rate (compacted and non-compacted areas) and the initial unsaturated storage capacity <span class="math inline">\(\SIb{S^{t}_\mathrm{unsat, max}}{mm}\)</span>:</p>
@@ -1367,7 +1362,7 @@ F_\mathrm{total} = \mathrm{min}(F_\mathrm{unpaved} + F_\mathrm{paved}, S_\mathrm
 \]</span></p>
 <p>Finally, the infiltration excess water rate <span class="math inline">\(\SIb{F_\mathrm{excess}}{mm\ t^{-1}}\)</span> is determined as:</p>
 <p><span class="math display">\[
-F_\mathrm{excess} = (F_\mathrm{available} (1 - f_\mathrm{paved}) - F_\mathrm{unpaved}) + (F_\mathrm{available} f_\mathrm{paved} - F_\mathrm{paved}).
+F_\mathrm{excess} = (F_\mathrm{soil,available} (1 - \frac{f_\mathrm{paved}}{f_\mathrm{soil}}) - F_\mathrm{unpaved}) + (F_\mathrm{soil,available} \frac{f_\mathrm{paved}}{f_\mathrm{soil}} - F_\mathrm{paved}).
 \]</span></p>
 <p>This amount of water becomes overland flow (infiltration excess overland flow). Saturation excess occurs when the (upper) soil becomes saturated and water cannot infiltrate anymore. This amount of water becomes overland flow (saturation excess overland flow).</p>
 </section>
@@ -1390,7 +1385,7 @@ maxdepth}}{mm}\)</span> is the critical water depth beyond which capillary rise 
 </section>
 <section id="open-water" class="level2">
 <h2 class="anchored" data-anchor-id="open-water">Open water</h2>
-<p>Part of the water available for infiltration is diverted to the open water, based on the fractions of river and reservoirs of each grid cell. The amount of evaporation from open water is assumed to be equal to potential evaporation (if sufficient water is available).</p>
+<p>Part of the water available for infiltration (throughfall, stemflow, snow runoff and glaciermelt) is diverted to open water generating runoff, based on the river fraction and open water fraction (excluding rivers) of each grid cell. The amount of evaporation from river and open water is assumed to be equal to potential evaporation (if sufficient water is available). Net runoff (runoff minus actual evaporation) from the river fraction and open water fraction are added to river and overland flow routing components, respectively.</p>
 </section>
 <section id="non-irrigation" class="level2">
 <h2 class="anchored" data-anchor-id="non-irrigation">Non-irrigation</h2>
