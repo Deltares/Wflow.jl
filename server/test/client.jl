@@ -107,7 +107,7 @@
             inds = [1, 5, 10],
         )
         @test request(msg)["value_at_indices"] ≈
-              [2.2552403727984323, 2.7512381415155462, 3.5566676103297965]
+              [2.2554948277985565, 2.751542849967137, 3.557160835321292]
         msg = (
             fn = "set_value",
             name = "soil_water_saturated_zone_top__depth",

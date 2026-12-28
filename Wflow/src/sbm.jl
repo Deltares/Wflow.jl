@@ -14,6 +14,7 @@ end
 "Initialize land hydrology model with SBM soil model"
 function LandHydrologySBM(dataset::NCDataset, config::Config, domain::DomainLand)
     (; indices) = domain.network
+    land_parameters = domain.parameters
     dt = Second(config.time.timestepsecs)
     n = length(indices)
 
@@ -35,7 +36,7 @@ function LandHydrologySBM(dataset::NCDataset, config::Config, domain::DomainLand
     end
     if do_snow && do_glacier
         glacier_bc = SnowStateBC(; snow_storage = snow.variables.snow_storage)
-        glacier = GlacierHbvModel(dataset, config, indices, dt, glacier_bc)
+        glacier = GlacierHbvModel(dataset, config, indices, land_parameters, dt, glacier_bc)
     elseif !do_snow && do_glacier
         @warn string(
             "Glacier processes can be modelled when snow modelling is enabled. To include ",
@@ -47,7 +48,8 @@ function LandHydrologySBM(dataset::NCDataset, config::Config, domain::DomainLand
     end
     runoff = OpenWaterRunoff(n)
 
-    soil = SbmSoilModel(dataset, config, vegetation_parameters, indices, dt)
+    soil =
+        SbmSoilModel(dataset, config, indices, vegetation_parameters, land_parameters, dt)
     @. vegetation_parameters.rootingdepth =
         min(soil.parameters.soilthickness * 0.99, vegetation_parameters.rootingdepth)
 
@@ -113,7 +115,7 @@ function update!(
     update_water_demand!(demand, soil)
     update_water_allocation!(allocation, demand, routing, domain, dt)
 
-    soil_fraction!(soil, glacier, parameters)
+    bare_soil_fraction!(soil, glacier, parameters)
     update_boundary_conditions!(
         soil,
         atmospheric_forcing,

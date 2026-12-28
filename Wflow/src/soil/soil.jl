@@ -122,6 +122,8 @@ end
     cf_soil::Vector{Float64}
     # Fraction of compacted area  [-]
     pathfrac::Vector{Float64}
+    # Fraction of compacted soil relative to soil area [-]
+    pathfrac_soil::Vector{Float64}
     # Controls how roots are linked to water table [-]
     rootdistpar::Vector{Float64}
     # Fraction of the root length density in each soil layer [-]
@@ -138,7 +140,11 @@ end
     h4::Vector{Float64}
     # Root water uptake reduction at soil water pressure head h1 (0.0 or 1.0) [-]
     alpha_h1::Vector{Float64}
-    # Soil fraction [-]
+    # Bare soil fraction (evaporation) [-]
+    bare_soil_fraction::Vector{Float64}
+    # Total soil fraction, non-compacted and compacted soil (including below glacier) [-]
+    total_soil_fraction::Vector{Float64}
+    # Non-compacted soil fraction (including below glacier) [-]
     soil_fraction::Vector{Float64}
     # Vertical hydraulic conductivity profile type
     kv_profile::Kv
@@ -335,10 +341,12 @@ end
 function SbmSoilParameters(
     dataset::NCDataset,
     config::Config,
-    vegetation_parameter_set::VegetationParameters,
     indices::Vector{CartesianIndex{2}},
+    vegetation_parameter_set::VegetationParameters,
+    land_parameters::LandParameters,
     dt::Second,
 )
+    (; water_fraction, river_fraction, f_land_fraction) = land_parameters
     config_soil_layer_thickness = config.model.soil_layer__thickness
 
     soil_layer_thickness =
@@ -516,7 +524,10 @@ function SbmSoilParameters(
 
     # soil infiltration capacity based on kv_0 and kvfrac upper soil layer
     infiltcapsoil = kv_0 .* @view kvfrac[1, :]
-    # fraction compacted area
+
+    total_soil_fraction = @. max(1.0 - water_fraction - river_fraction, 0.0)
+
+    # fraction compacted soil area
     pathfrac = ncread(
         dataset,
         config,
@@ -525,6 +536,13 @@ function SbmSoilParameters(
         sel = indices,
         type = Float64,
     )
+
+    # correct pathfrac with correction factor for land fraction (internal computed river
+    # fraction can be larger than open water fraction input), total_soil_fraction (land
+    # fraction) and pathfrac are scaled equally.
+    pathfrac .*= f_land_fraction
+    soil_fraction = @. max(total_soil_fraction - pathfrac, 0.0)
+    pathfrac_soil = @. bounded_divide(pathfrac, total_soil_fraction)
 
     # vegetation parameters
     rootdistpar = ncread(
@@ -624,6 +642,7 @@ function SbmSoilParameters(
         infiltcapsoil,
         maxleakage,
         pathfrac,
+        pathfrac_soil,
         rootdistpar,
         rootfraction = svectorscopy(rootfraction, Val{maxlayers}()),
         cap_hmax,
@@ -631,7 +650,9 @@ function SbmSoilParameters(
         c = svectorscopy(c, Val{maxlayers}()),
         w_soil,
         cf_soil,
-        soil_fraction = fill(MISSING_VALUE, n),
+        bare_soil_fraction = fill(MISSING_VALUE, n),
+        total_soil_fraction,
+        soil_fraction,
         kv_profile,
         vegetation_parameter_set,
     )
@@ -649,30 +670,38 @@ end
 function SbmSoilModel(
     dataset::NCDataset,
     config::Config,
-    vegetation_parameter_set::VegetationParameters,
     indices::Vector{CartesianIndex{2}},
+    vegetation_parameter_set::VegetationParameters,
+    land_parameters::LandParameters,
     dt::Second,
 )
     n = length(indices)
-    params = SbmSoilParameters(dataset, config, vegetation_parameter_set, indices, dt)
+    params = SbmSoilParameters(
+        dataset,
+        config,
+        indices,
+        vegetation_parameter_set,
+        land_parameters,
+        dt,
+    )
     vars = SbmSoilVariables(n, params)
     bc = SbmSoilBC(; n)
     model = SbmSoilModel(; boundary_conditions = bc, parameters = params, variables = vars)
     return model
 end
 
-"Return soil fraction"
-function soil_fraction!(
+"Return bare soil fraction"
+function bare_soil_fraction!(
     soil::AbstractSoilModel,
-    glacier::AbstractGlacierModel,
+    glacier_model::AbstractGlacierModel,
     parameters::LandParameters,
 )
     (; canopygapfraction) = soil.parameters.vegetation_parameter_set
-    (; soil_fraction) = soil.parameters
+    (; bare_soil_fraction) = soil.parameters
     (; water_fraction, river_fraction) = parameters
-    glacier_fraction = get_glacier_fraction(glacier)
+    glacier_fraction = get_glacier_fraction(glacier_model)
 
-    @. soil_fraction =
+    @. bare_soil_fraction =
         max(canopygapfraction - water_fraction - river_fraction - glacier_fraction, 0.0)
     return nothing
 end
@@ -686,21 +715,20 @@ function update_boundary_conditions!(
     (; interception, runoff, demand, allocation) = external_models
     (; potential_transpiration, water_flux_surface, potential_soilevaporation) =
         model.boundary_conditions
+    (; total_soil_fraction) = model.parameters
+    water_flux_land_surface = runoff.boundary_conditions.water_flux_surface
 
     potential_transpiration .= get_potential_transpiration(interception)
 
     @. potential_soilevaporation =
-        model.parameters.soil_fraction * atmospheric_forcing.potential_evaporation
+        model.parameters.bare_soil_fraction * atmospheric_forcing.potential_evaporation
     evaporation!(demand.paddy, potential_soilevaporation)
     potential_soilevaporation .= potential_soilevaporation .- get_evaporation(demand.paddy)
 
     water_flux_surface .=
-        max.(
-            runoff.boundary_conditions.water_flux_surface .+
-            get_irrigation_allocated(allocation) .- runoff.variables.runoff_river .-
-            runoff.variables.runoff_land .+ get_water_depth(demand.paddy),
-            0.0,
-        )
+        water_flux_land_surface .* total_soil_fraction .+
+        get_irrigation_allocated(allocation) .+ get_water_depth(demand.paddy)
+
     return nothing
 end
 
@@ -763,13 +791,16 @@ function infiltration!(model::SbmSoilModel)
 
     n = length(v.infiltsoilpath)
     threaded_foreach(1:n; basesize = 1000) do i
+        infiltcapsoil =
+            p.infiltcapsoil[i] * v.f_infiltration_reduction[i] * p.soil_fraction[i]
+        infiltcappath = p.infiltcappath[i] * v.f_infiltration_reduction[i] * p.pathfrac[i]
+
         v.infiltsoilpath[i], v.infiltexcess[i] = infiltration(
             water_flux_surface[i],
-            p.pathfrac[i],
-            p.infiltcapsoil[i],
-            p.infiltcappath[i],
+            p.pathfrac_soil[i],
+            infiltcapsoil,
+            infiltcappath,
             v.ustorecapacity[i],
-            v.f_infiltration_reduction[i],
         )
     end
     return nothing
@@ -1019,13 +1050,16 @@ function actual_infiltration_soil_path!(model::SbmSoilModel)
 
     n = length(water_flux_surface)
     threaded_foreach(1:n; basesize = 1000) do i
+        infiltcapsoil =
+            p.infiltcapsoil[i] * v.f_infiltration_reduction[i] * p.soil_fraction[i]
+        infiltcappath = p.infiltcappath[i] * v.f_infiltration_reduction[i] * p.pathfrac[i]
+
         v.actinfiltsoil[i], v.actinfiltpath[i] = actual_infiltration_soil_path(
             water_flux_surface[i],
             v.actinfilt[i],
-            p.pathfrac[i],
-            p.infiltcapsoil[i],
-            p.infiltcappath[i],
-            v.f_infiltration_reduction[i],
+            p.pathfrac_soil[i],
+            infiltcapsoil,
+            infiltcappath,
         )
     end
     return nothing
@@ -1155,8 +1189,8 @@ function update!(
     @. v.excesswater = water_flux_surface - v.actinfilt - v.infiltexcess
     actual_infiltration_soil_path!(model)
     @. v.excesswatersoil =
-        max(water_flux_surface * (1.0 - p.pathfrac) - v.actinfiltsoil, 0.0)
-    @. v.excesswaterpath = max(water_flux_surface * p.pathfrac - v.actinfiltpath, 0.0)
+        max(water_flux_surface * (1.0 - p.pathfrac_soil) - v.actinfiltsoil, 0.0)
+    @. v.excesswaterpath = max(water_flux_surface * p.pathfrac_soil - v.actinfiltpath, 0.0)
     # recompute the unsaturated store and ustorecapacity (for capillary flux)
     ustoredepth!(model)
     @. v.ustorecapacity = p.soilwatercapacity - v.satwaterdepth - v.ustoredepth
@@ -1295,7 +1329,7 @@ function update!(model::SbmSoilModel, external_models::NamedTuple)
     end
     # update runoff and net_runoff (the runoff rate depends on the presence of paddy fields
     # and the h_max parameter of a paddy field)
-    update_runoff!(demand.paddy, v.runoff)
+    update_runoff!(demand.paddy, v.runoff, p.soil_fraction)
     @. v.net_runoff = v.runoff - ae_openw_l
     return nothing
 end
