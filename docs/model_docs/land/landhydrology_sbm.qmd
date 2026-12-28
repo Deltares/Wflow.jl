@@ -1148,14 +1148,18 @@ abstracted from the following sources:
 - reservoirs (max $\SI{98}{\%}$ of total available water)
 - groundwater (max $\SI{75}{\%}$ of total available water)
 
-The model parameter fraction surface water used (default is $1.0$) determines how much water
-is supplied by available surface water and groundwater, and can be specified in the TOML
-file as follows:
+The model parameter fraction surface water used $f_\mathrm{surface\ water\ used}$ (default
+is $1.0$) determines how much water is supplied by available surface water and groundwater,
+and can be specified in the TOML file as follows:
 
 ```toml
 [input.static]
 land_surface_water__withdrawal_fraction = "SurfaceWaterFrac"
 ```
+
+If surface water (river and reservoir) availability is insufficient, groundwater is used to
+satisfy the remaining water demand as a fallback, resulting in a fraction groundwater used
+that deviates from $(1 - f _\mathrm{surface\ water\ used})$.
 
 ### Local
 First, surface water abstraction (excluding reservoir locations) is computed to satisfy
