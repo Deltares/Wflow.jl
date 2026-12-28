@@ -1064,7 +1064,10 @@ can be found [here](../parameters_landhydrology_sbm.qmd#non-irrigation).
 
 ## Non-paddy irrigation
 Non-paddy (other crops than flooded rice) water demand and allocation computations are
-supported. These computations can be enabled by specifying the following in the TOML file:
+supported. Non-paddy irrigation is defined for a complete cell with a non-compacted soil
+(compacted soil fraction should be zero), open water is allowed (river or open water
+fraction) but partially glacier coverage is not allowed. Non-paddy irrigation computations
+can be enabled by specifying the following in the TOML file:
 
 ```toml
 [model.water_demand]
@@ -1097,8 +1100,11 @@ The list of input parameters for non-paddy irrigation that can be provided throu
 file can be found [here](../parameters_landhydrology_sbm.qmd#non-paddy-irrigation).
 
 ## Paddy irrigation
-Paddy (flooded rice) water demand and allocation computations are supported. These computations
-can be enabled by specifying the following in the TOML file:
+Paddy (flooded rice) water demand and allocation computations are supported. Paddy
+irrigation is defined for a complete cell with a non-compacted soil (compacted soil fraction
+should be zero), open water is allowed (river or open water fraction) but partially glacier
+coverage is not allowed. Paddy irrigation computations can be enabled by specifying the
+following in the TOML file:
 
 ```toml
 [model.water_demand]
